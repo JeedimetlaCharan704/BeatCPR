@@ -1,35 +1,36 @@
 # BeatCPR: Comprehensive Design Brief & Technical Specification
 
 ## 1. Problem & Who It's For
-* **Problem:** Over 70% of out-of-hospital cardiac arrests occur at home. While bystander CPR doubles or triples survival rates, fewer than 40% of victims receive immediate CPR. The primary barrier is panic, rhythm loss, and hesitation. Traditional training aids (like mobile apps) require looking away from the victim down to a phone, which breaks focus and compromises hand placement.
-* **Who It's For:** Everyday bystanders, families, lifeguards, students, and first responders practicing CPR cadence and flow in their own space on a practice mannequin or pillow.
-* **Disclaimer:** *Practice aid only. Not a medical device. Does not detect cardiac arrest or replace certified training courses.*
+* **Problem:** During cardiac arrest emergencies or CPR practice, bystanders often lose count or drift away from the recommended compression tempo (100–120 BPM) due to stress and distraction. Traditional phone apps or metronomes force the user to look down at a screen on the floor, breaking focus and interfering with hand placement.
+* **Who It's For:** Everyday learners, students, families, lifeguards, and trainees practicing hands-on CPR cadence and cycle timing in their own space on a practice mannequin or pillow.
+* **Disclaimer:** *Practice aid only. Not a medical device. Does not detect cardiac arrest, measure compression depth, or replace certified training courses.*
 
 ---
 
 ## 2. Design Thesis: Why Smart Glasses?
-1. **Shares Your View:** The camera sees the exact practice dummy and chest surface the user is facing.
-2. **Draws in the World:** The target sits at real scale (15 cm) physically anchored to the chest, not as a flat screen stuck to the nose.
-3. **Leaves Hands & Eyes Free:** Resuscitation requires both hands firmly locked on the sternum. The user's eyes must monitor the chest and airway. There are zero menus, zero floating web dashboards, and glanceable status perceptible in under 1 second.
+1. **Shares Your View:** The camera sees the practice dummy or surface the user is facing.
+2. **Draws in the World:** The target sits at real scale (15 cm) physically anchored to the practice surface, not as a flat screen stuck to the nose.
+3. **Leaves Hands & Eyes Free:** Practicing compressions requires both hands on the target and eyes on the practice surface. There are zero menus, zero floating web dashboards, and glanceable status perceptible in under 1 second.
 
 ---
 
 ## 3. User Flow (Single Linear Loop, Zero Menus)
-1. **WELCOME (3s):** Title "BeatCPR" fades in with disclaimer: *"Practice aid. Not a medical device. Take a certified course."* Prompt: *"Look at a flat surface or practice dummy. Pinch to place."*
-2. **PLACE:** A soft reticle follows gaze across the room/surface. A pinch gesture pins the 15 cm chest target in 3D world space.
-3. **READY:** Target illuminates. Prompt: *"Hands on target. Press to begin."* Metronome is armed and awaiting first compression.
-4. **COMPRESS (Main Resuscitation Loop):** Metronome pulses visually and audibly at 110 BPM (AHA target range: 100–120 BPM). Each compression computes inter-press interval ($\Delta t$). Real-time color ring shifts:
-   - *Green:* On Tempo (100–120 BPM)
+1. **WELCOME (3s):** Title "BeatCPR" fades in with disclaimer: *"Practice aid. Not a medical device. Take a certified course."* Prompt: *"Look at a flat surface or practice dummy chest. Pinch to place."*
+2. **PLACE:** A soft reticle follows gaze across the surface. A pinch gesture (or preview fallback) pins the 15 cm chest target in 3D world space.
+3. **READY:** Target illuminates. Prompt: *"Hands on target. Press to begin."* Metronome is armed and silent until first press.
+4. **COMPRESS (Main Practice Loop):** Metronome pulses visually and audibly at 110 BPM (target range: 100–120 BPM). Each press computes inter-press interval ($\Delta t$). Real-time color ring shifts:
+   - *Green / Teal:* On Tempo (100–120 BPM)
    - *Amber:* Too Fast (>120 BPM, prompt: "Slower")
    - *Blue:* Too Slow (<100 BPM, prompt: "Faster")
+   - *Idle:* No press for 2s (gentle pulse cue)
    - Counter increments: "1 / 30", "2 / 30", ..., "30 / 30".
-5. **BREATHS:** Upon reaching 30 compressions, target dims. Holographic head-tilt/chin-lift visual indicator appears with a 5-second countdown ring: *"Give 2 breaths"*. At 0s, auto-transitions back to COMPRESS for next cycle.
-6. **SUMMARY:** After 3 complete cycles (90 compressions) or manual reset gesture, displays session result card:
-   - Total Compressions: 90
-   - Average BPM: 112 BPM
-   - Tempo Accuracy: 94%
-   - Longest On-Tempo Streak: 38
-   - Tip: *"Maintain steady rhythm during transitions."*
+5. **BREATHS:** Upon reaching 30 presses, target dims. A calm prompt shows *"Give 2 breaths"* with a 5-second countdown ring. At 0s, auto-transitions back to COMPRESS for the next cycle.
+6. **SUMMARY:** After 3 complete cycles (90 presses) or manual reset/end gesture, displays session result card:
+   - Total Compressions (e.g., 90)
+   - Average BPM
+   - Tempo Accuracy %
+   - Best On-Tempo Streak
+   - One-line practice tip
    - Prompt: *"Pinch to practice again."*
 
 ---
@@ -104,13 +105,13 @@ stateDiagram-v2
 ---
 
 ## 9. Demo Video Script (< 3:00 Target)
-* **0:00 - 0:15 (Hook & Problem):** Bystander CPR saves lives, but bystanders panic and can't hold a phone with both hands pressing on a chest.
+* **0:00 - 0:15 (Hook & Problem):** Learning steady CPR cadence is hard when you are looking down at a phone on the floor instead of keeping your hands and eyes on the practice dummy.
 * **0:15 - 1:45 (Uninterrupted Lens Studio Preview Recording):**
-  - Show Lens launch with disclaimer.
-  - Pinch to place target on mannequin/surface.
-  - Active compressions with 110 BPM metronome.
-  - Demonstrate adaptive feedback (too fast amber $\rightarrow$ green sweet spot).
-  - Transition to 2 rescue breaths at compression 30.
-  - Final summary card showing 94% tempo compliance.
+  - Show Lens launch with the practice-aid disclaimer.
+  - Pinch to place target on the practice surface.
+  - Active presses with 110 BPM metronome (noting preview input simulation).
+  - Demonstrate adaptive feedback (too fast amber $\rightarrow$ on-tempo teal/green).
+  - Transition to "Give 2 breaths" 5-second countdown at count 30.
+  - Final summary card showing total presses, average BPM, and tempo accuracy %.
 * **1:45 - 2:30 (Design Decisions & Glasses Fit):** Explain spatial anchoring, hands-free ergonomics, zero floating menus, and preview input abstraction.
 * **2:30 - 2:55 (Learning & Future Outlook):** Reflection on SnapOS design principles, CLAD agentic workflow, and what's next.

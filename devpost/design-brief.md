@@ -7,22 +7,22 @@ platform: SPECS
 # Design brief: BeatCPR
 
 ## The one spatial moment
-The user kneels over a training dummy or flat practice surface; the Lens locks a luminous 15 cm compression target on the sternum that pulses at 110 BPM, flashing emerald green as their hands compress on-tempo and amber when rushing, keeping their hands pressing and eyes locked on the body.
+The user kneels beside a training dummy or flat practice surface; the Lens pins a luminous 15 cm target on the practice chest that pulses at 110 BPM, shifting to calm teal/green when presses are on-tempo and amber when rushing, keeping their hands pressing and eyes on the practice target.
 
 ## Why it belongs on glasses
 - **Uses:** Shares your view, draws in the world, leaves your body free.
-- **Why it's better than the phone or laptop version:** During CPR, both hands are occupied pressing with 50-60 kg of force, and eyes must remain on the patient's face and chest. A phone placed on the floor cannot be seen while looking at the patient, and looking down at a phone screen breaks focus. Smart glasses place the guide directly on the contact surface hands-free.
+- **Why it's better than the phone or laptop version:** During CPR practice, both hands are occupied pressing on the practice surface, and eyes need to stay on the target area. A phone on the floor forces the learner to look away and breaks focus. Smart glasses place the cadence guide directly on the practice surface hands-free.
 
 ## Product or overlay
 - **Type:** Overlay on a practice surface or training mannequin.
-- **What the real version would sense:** Lower half of sternum on victim's chest and physical hand compression rhythm.
-- **Stand-in for the preview:** Soft reticle follows gaze; user pinches to place the 15 cm target on any surface. Compressions in preview are driven by mouse pinch, spacebar, or the integrated `DEMO_MODE` auto-simulator.
+- **What the real version would sense:** Hand-position target area on a practice surface and compression press cadence.
+- **Stand-in for the preview:** Soft reticle follows gaze; user pinches to place the 15 cm target on any surface. Compressions in preview are driven by mouse pinch/click, key input, or the integrated `DEMO_MODE` auto-simulator.
 
 ## Where things live
-- **Where the user is looking during the main task:** Looking downward at the chest/target at roughly 0.8 m to 1.0 m distance.
+- **Where the user is looking during the main task:** Looking downward at the practice target at roughly 0.8 m to 1.0 m distance.
 - **Chest Target:** Anchored to the practice surface, 15 cm diameter, glowing reticle with inner target cross and contracting tempo ring.
-- **Count & Status HUD:** Floats 10 cm above the chest target, facing the user. Displays current compression count (e.g., "14 / 30") and instantaneous BPM (e.g., "112 BPM").
-- **Rescue Breath Indicator:** Appears directly over the target after 30 compressions: head-tilt arrow and 5-second countdown ring.
+- **Count & Status HUD:** Floats near (not covering) the target, facing the user. Maximum 3 text elements at once: state word (e.g., "ON TEMPO" / "FASTER" / "SLOWER"), large count ("14 / 30"), and small BPM readout ("112 BPM").
+- **Rescue Breath Indicator:** Appears over the dimmed target after 30 presses: "Give 2 breaths" with a 5-second countdown ring.
 
 ## Hands and input
 - **Placement:** Gaze + Pinch gesture to anchor target.
