@@ -1,40 +1,91 @@
 # BeatCPR
 
-A hands-free CPR cadence practice coach for **Snap SPECS** AR glasses, built with **Lens Studio** and **CLAD** for the *Learn AR with SPECS* hackathon.
+A hands-free CPR cadence practice coach for **Snap SPECS** AR glasses, built in **Lens Studio 5.25.1** using **CLAD** (`ls-clad`), the `lens-studio` MCP, and **LEAF**.
 
-> **Disclaimer:** Practice aid only. Not a medical device. Does not detect cardiac arrest, measure compression depth, or replace certified training courses.
+> **Disclaimer:** Practice aid only. Not a medical device. BeatCPR does not detect cardiac arrest, measure compression depth, or replace certified CPR training courses.
+
+---
+
+## Who It Is For
+
+Everyday learners, students, instructors, and anyone practicing CPR compression tempo and 30:2 cycle timing on a training dummy or flat practice surface in their own space.
+
+---
 
 ## Why Smart Glasses
 
-1. **Shares your view:** Anchors a practice target to the dummy or flat surface you are looking at.
-2. **Draws in the world:** Renders a real-scale (~15 cm) target and rhythm ring directly on the practice surface.
-3. **Leaves hands and eyes free:** Both hands remain on the practice surface while your eyes stay on the target — zero menus, zero floating dashboards.
+1. **Shares your view:** Anchors a practice target to the dummy or flat surface in front of you.
+2. **Draws in the world:** Renders a real-scale 15 cm chest target, concentric 110 BPM metronome ring, and rescue-breath countdown ring directly on the practice surface.
+3. **Leaves hands and eyes free:** Both hands remain on the practice surface while your eyes stay on the target — zero menus, zero floating dashboards, and at most three glanceable text elements (`Status`, `Count`, `BPM`) visible during compressions.
 
-## Repository Structure
+---
+
+## How to Run (Lens Studio Preview)
+
+### Prerequisites
+- **Lens Studio `5.25.1`** (Public, `targetPlatform: Spectacles`)
+- **Node.js** (tested on `v24.16.0`) for pure-logic unit tests
+
+### Open & Preview
+1. Open [my hackathon project.esproj](my%20hackathon%20project.esproj) in **Lens Studio 5.25.1**.
+2. Wait for TypeScript compilation to finish cleanly.
+3. Open **Interactive Preview** (`Preview 1` on `SPECS 27`).
+   - Move with `WASD` / `Q` / `E`, look with right-drag, and click (or press a key) to simulate a pinch/press.
+4. **Toggle `DEMO_MODE` (for reproducible walkthroughs & video capture):**
+   - **Option A (Inspector):** Select `BeatCPR -> BeatCPRController` in the Scene Hierarchy and toggle the **`demoMode`** checkbox.
+   - **Option B (Config):** In [Assets/Scripts/Config.js](Assets/Scripts/Config.js), set `const DEMO_MODE = true;` (default is `false`).
+   - **Mute Audio:** Toggle `audioMuted` on `AudioController` or set `AUDIO_MUTED = true` in [Config.js](Assets/Scripts/Config.js).
+
+### Controls
+- **Gaze + Pinch / Click (in `PLACE`):** Anchors the 15 cm chest target on the surface.
+- **Pinch / Click / Space (in `READY` / `COMPRESS`):** Logs each compression press and updates live tempo state (`ON TEMPO` 100–120 BPM, `Faster` < 100 BPM, `Slower` > 120 BPM).
+- **`E` key:** Ends the current session early and opens the Summary card.
+- **`R` key:** Resets back to `WELCOME`.
+- **Pinch / Click (in `SUMMARY`):** Restarts a new practice round at `PLACE`.
+
+---
+
+## Architecture
+
+Pure timing and cycle logic are separated from Lens Studio rendering so they can be unit-tested in Node.js while executing identically in the Lens runtime:
 
 ```text
-.
-├── Assets/                 # Lens Studio scene and assets
-├── Packages/               # SPECS packages (InteractionKit, UIKit, Icons, Motion)
-├── devpost/                # Hackathon planning & verification docs
-│   ├── 00-capabilities.md  # Setup & Lens Studio preview capability audit
-│   ├── 01-design-brief.md  # Detailed design & state-machine specification
-│   └── design-brief.md     # Approved brief generated with plan-lens
-├── my hackathon project.esproj
-├── AGENTS.md
-├── CLAUDE.md
-└── LICENSE
+Assets/Scripts/
+├── Config.js                  # All thresholds, timing, geometry sizes, colors, DEMO_MODE flag
+├── TempoEngine.js             # Pure rolling-BPM scorer (last 4 intervals), idle & accuracy %
+├── StateMachine.js            # Pure WELCOME -> PLACE -> READY -> COMPRESS -> BREATHS -> SUMMARY loop
+├── InputProvider.ts           # SIK Interactable + HandInputData pinch + preview click/key + DEMO_MODE
+├── TargetVisuals.ts           # Procedural MeshBuilder 15 cm rings, cross, start heart, 200 ms color easing
+├── AudioController.ts         # 110 BPM click, 30-count chime, and breath cue (procedural WAVs)
+├── UIController.ts            # Glanceable world-space Text3D (max 3 elements during COMPRESS)
+├── SummaryController.ts       # End-of-session metrics card (hidden during active flow)
+├── BeatCPRController.ts       # Main orchestrator coordinating StateMachine and views
+├── BeatCPRWelcomeScenario.ts  # LEAF preview test scenario (beatcpr-welcome-to-place)
+└── LeafIndex.ts               # LEAF scenario registry
 ```
 
-## Prerequisites & Setup
+---
 
-- **Lens Studio:** `5.25.1` (Public, Spectacles/SPECS target platform)
-- **AI Build Tooling:** Claude Code or Codex with `ls-clad` (`lens-studio-devs/ls-extensions`) and the `lens-studio` MCP server running inside Lens Studio.
+## Unit Tests
 
-### Running the Project
+Run the pure logic suite with Node.js:
 
-1. Open `my hackathon project.esproj` in **Lens Studio 5.25.1+**.
-2. Verify the MCP server is running via **AI Assistant → AI Model Context Protocol (MCP) → Configure Server**.
-3. Open a terminal in this project folder and start **Claude Code** (`claude`) or **Codex** (`codex`), approving the `lens-studio` MCP server when prompted.
-4. Build and test from [devpost/design-brief.md](devpost/design-brief.md) and [devpost/01-design-brief.md](devpost/01-design-brief.md) using CLAD.
-5. Preview in Lens Studio **Interactive Preview** (`WASD` / `Q`/`E` to move, right-drag to look, click to simulate pinch).
+```bash
+node --test tests/beatcpr.test.js
+```
+
+Covers tempo states (`ON_TEMPO`, `TOO_FAST`, `TOO_SLOW`, `IDLE`), debounce, 4-interval rolling BPM, breath-gap interval isolation, 30-count cycle transitions across 3 cycles, summary metrics, early end, restart, and reset.
+
+---
+
+## Limitations & What Is Simulated in Preview
+
+- **Compression input simulation:** Lens Studio's laptop Interactive Preview simulates a single hand via mouse/key events and cannot measure real two-handed chest compression force or depth. `InputProvider` abstracts input cleanly (`HandInputData` pinch / `Interactable` / preview tap & key fallback / deterministic `DEMO_MODE`) without faking physical depth sensing.
+- **Surface placement fallback:** If tracked AR planes are unavailable in the preview room, placement falls back deterministically along the camera gaze ray (`DEFAULT_PLACEMENT_DISTANCE_CM`, `DEFAULT_PLACEMENT_DROP_CM`) so placement remains reliable in preview.
+- **Audio playback:** Runtime logs confirm all three procedural WAV files (`metronome_click.wav`, `cycle_chime.wav`, `breath_cue.wav`) load cleanly; speaker output depends on local system audio settings.
+
+---
+
+## License
+
+[MIT](LICENSE)

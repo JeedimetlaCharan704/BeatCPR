@@ -1,0 +1,81 @@
+﻿# BeatCPR Verification Log — Slices 1–6 and Quality Gates
+
+**Date:** December 2, 2026  
+**Preview:** Lens Studio `Preview 1`, SPECS 27, Interactive  
+**Outcome:** Core placement, the final single-tap PLACE→READY and SUMMARY→PLACE transitions, compression HUD, demo cycles, summary rendering, and the LEAF scenario were verified as documented below.
+
+## Manual interaction pass (`demoMode: false`)
+
+1. Refreshed Preview 1. `WelcomeText` was enabled with the disclaimer; `SummaryCard` was disabled.
+2. After more than 3 seconds, the Lens showed PLACE guidance and enabled `PlacementReticle`. The live reticle position was `(0, -35, -83.1425)`; a later reticle sample showed this position after gaze-following. The in-panel screenshot showed the reticle on the floor and centered PLACE text.
+3. Injected a Preview tap. `ChestTarget` became enabled at `(0, -35, -83.1425)`, matching the reticle fallback position. This confirms Preview tap placement at approximately 83 cm forward and 35 cm down.
+4. `TargetHeart` was observed enabled in READY after the restart-to-ready observation. An initial Pinch attempt returned `disabled`; after the target was active, `PreviewInteractTool` Pinch succeeded against `ChestTarget` and returned `success: true` with both hands free.
+5. Compression HUD samples included `1/30`, `2/30`, and `3/30`; `StatusText` showed `ON TEMPO`, and `BpmText` showed `110 BPM`. The screenshot showed the count/status/BPM on separate rows, with visible high-contrast white text and green/white ring plus cross. During COMPRESS, three text objects were enabled; WELCOME and SUMMARY text were disabled.
+6. `MetronomeRing` world scale changed from approximately `(0.6977, 1, 0.6977)` to `(0.8062, 1, 0.8062)` over 700 ms.
+
+The first Pinch attempt against `ChestTarget` was reported as `disabled`. A later Pinch succeeded and advanced the count, so the active target interaction is verified while the early disabled attempt remains part of the evidence.
+
+## Three-cycle demo run (`demoMode: true` temporarily)
+
+`demoMode` was set through VirtualScene, TypeScript compiled, and Preview 1 was restarted. A rapid sampling pass missed the short BREATHS windows, so a second pass sampled the full run at ~500 ms intervals for 70.4 seconds.
+
+| Elapsed | State / observation |
+| ---: | --- |
+| 3.5 s | WELCOME; disclaimer state active |
+| 5.6 s | PLACE; “Look at a flat surface / Pinch to place” |
+| 6.3 s | COMPRESS cycle 1 at `1/30` |
+| 22.7 s | BREATHS, “Give 2 breaths — 5s”; countdown ring enabled; screenshot captured |
+| 27.6 s | COMPRESS cycle 2 at `1/30` |
+| 44.3 s | BREATHS, five-second prompt; countdown ring enabled; screenshot captured |
+| 49.1 s | COMPRESS cycle 3 at `1/30` |
+| 65.5 s | BREATHS, five-second prompt; countdown ring enabled; screenshot captured |
+| 70.4 s | SUMMARY; `SummaryCard` enabled |
+
+During BREATHS the countdown rendered as a cyan arc and the target ring looked dimmed gray in the panel screenshots. `TargetOuterRing` remained enabled in the runtime hierarchy while its rendered appearance was subdued.
+
+SUMMARY text from the completed run:
+
+- Total Compressions: 90
+- Average BPM: 106
+- Tempo Accuracy: 90%
+- Best Streak: 26
+- Tip: “Nice steady rhythm; keep practicing to build consistency.”
+- Prompt: “Pinch to practice again”
+
+A separate earlier summary capture showed 89% accuracy with the same 90 compressions, 106 average BPM, and 26 best streak. Accuracy varied by one percentage point across runs. The summary panel text was centered, readable, and did not overlap.
+
+A tap injected while SUMMARY was visible was accepted; by the next runtime query the state had advanced to READY (`Hands on target. Press to begin.`), with `PlacementReticle` disabled. The tap did not remain observably in PLACE, so a clean stable PLACE restart is **not verified**.
+
+### Final post-fix verification
+
+- `RecompileTypeScriptTool`: `status: succeeded` (0 compiler errors).
+- Refreshed Preview 1 and waited 3.4 seconds (>3.2 s). Runtime showed `PlacementReticle.enabled: true` and `StatusText: "Look at a flat surface\\nPinch to place"` (PLACE).
+- Injected exactly one center tap at `(0.50, 0.50)`. The immediate runtime query showed READY: `StatusText: "Hands on target. Press to begin."`, `TargetHeart.enabled: true`, and `ChestTarget.enabled: true`; it did not jump to COMPRESS / “Keep going”.
+- Waited 0.6 seconds and injected key `E`. Runtime showed SUMMARY: `SummaryCard.enabled: true` and `SummaryText.enabled: true`.
+- Waited 0.6 seconds and injected exactly one center tap at `(0.50, 0.50)`. Runtime showed PLACE: `SummaryCard.enabled: false`, `PlacementReticle.enabled: true`, and `StatusText: "Look at a flat surface\\nPinch to place"`. A follow-up query 0.75 seconds later showed the same PLACE state.
+- `run_leaf_scenario({scenarioId:"beatcpr-welcome-to-place", onDevice:false})`: `status: succeeded`.
+- `RunAndCollectLogsTool` refresh on Preview 1: `errors: []`, 0 errors and 0 warnings.
+- `model.project.save()`: execution succeeded.
+- `node --test tests/beatcpr.test.js`: 5 passed, 0 failed (duration: 182.8 ms).
+
+## LEAF
+
+- `leaf_status`: plugin installed, package installed, panel open.
+- Initial `list_leaf_scenarios(onDevice:false)`: zero scenarios.
+- Added `Assets/Scripts/BeatCPRWelcomeScenario.ts` plus `Assets/Scripts/LeafIndex.ts`, attached the index to the scene, and registered `beatcpr-welcome-to-place`.
+- `run_leaf_scenario({scenarioId:"beatcpr-welcome-to-place", onDevice:false})`: `status: succeeded`.
+- The scenario asserts the disclaimer in WELCOME, then checks that WELCOME hides, PLACE guidance appears, and the reticle enables.
+
+## Audio, meshes, and text
+
+- Scene queries found the three BeatCPR `AudioComponent` objects. Runtime logs opened `metronome_click.wav`, `cycle_chime.wav`, and `breath_cue.wav`. No independent listening check was performed, so audible playback is not claimed.
+- Runtime screenshots showed MeshBuilder-created vertex-color rings, the center cross, and the countdown arc in cyan/green/white with a dimmed gray target ring during BREATHS.
+- Text3D was visible in WELCOME, PLACE, COMPRESS, BREATHS, and SUMMARY. No overlaps were observed. The text is small in the full-height Preview panel capture but readable at the captured resolution. No UI sizing/material fix was made.
+
+## Logs, compilation, and Node tests
+
+- Final `RecompileTypeScriptTool`: `status: succeeded`, 0 compiler errors.
+- Final `model.project.save()`: execution succeeded.
+- Final Preview 1 `RunAndCollectLogsTool` refresh: `errors: []` — 0 errors, 0 warnings. Startup prints included BeatCPR awake/start, InteractionKit initialization, audio file opens, and `Register scenario: beatcpr-welcome-to-place`; debug/info lines are not errors or warnings.
+- Final `node --test tests/beatcpr.test.js`: 5 passed, 0 failed (duration: 182.8 ms).
+

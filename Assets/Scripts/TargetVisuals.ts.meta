@@ -1,0 +1,53 @@
+- !<AssetImportMetadata/68c4f50d-bf40-412a-bf40-0a49fadfc133>
+  ImportedAssetIds:
+    TypeScriptAsset: !<reference> b975540f-b1d2-49e9-b905-32eb63dff24e
+  ImporterName: TypeScriptAssetImporter
+  PrimaryAsset: !<reference> b975540f-b1d2-49e9-b905-32eb63dff24e
+  PackageType: NotAPackage
+  LegacyPackagePolicy: ~
+  ExtraData:
+    {}
+  AssetDataMap:
+    TypeScriptAsset: !<own> e9eb980e-e82d-4467-838d-53580ab14c6f
+  DependentFiles:
+    []
+  ImporterSettings: !<AssetImporterSettings>
+    {}
+  CompressionSettings: !<own> 00000000-0000-0000-0000-000000000000
+- !<TypeScriptAssetData/e9eb980e-e82d-4467-838d-53580ab14c6f>
+  SvgIcon: ""
+  SetupScript:
+    code: ""
+  Description: ""
+  VersionMajor: 0
+  VersionMinor: 0
+  VersionPatch: 0
+  VersionPrerelease: ""
+  UpdateOrder: 0
+  RunInEditor: false
+  ComponentUid: 44190a15-6463-4555-8e99-70fb0df22ce8
+  ExportUid: 00000000-0000-0000-0000-000000000000
+  PackagePolicy: CanBeUnpacked
+  ScriptInputsHidden:
+    material: false
+    reticleRoot: false
+    targetRoot: false
+  ScriptTypesHidden:
+    {}
+  ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
+  DeclarationFile: !<reference> 00000000-0000-0000-0000-000000000000
+  Tags:
+    []
+  Attachments:
+    []
+  DefaultScriptInputs:
+    - reticleRoot: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      targetRoot: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      material: !<reference.Material> 00000000-0000-0000-0000-000000000000
+  ScriptTypes:
+    -
+      {}
+  InputLines:
+    - // @input SceneObject reticleRoot
+    - // @input SceneObject targetRoot
+    - // @input Asset.Material material

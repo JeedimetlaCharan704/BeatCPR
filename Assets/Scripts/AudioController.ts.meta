@@ -1,0 +1,56 @@
+- !<AssetImportMetadata/3598863c-8263-497c-b86c-27fe46ec99bf>
+  ImportedAssetIds:
+    TypeScriptAsset: !<reference> 891a16aa-2728-4daf-95a9-fc00903d094d
+  ImporterName: TypeScriptAssetImporter
+  PrimaryAsset: !<reference> 891a16aa-2728-4daf-95a9-fc00903d094d
+  PackageType: NotAPackage
+  LegacyPackagePolicy: ~
+  ExtraData:
+    {}
+  AssetDataMap:
+    TypeScriptAsset: !<own> fa70bc1b-ec9a-4cda-a85d-0ca6c92dce0f
+  DependentFiles:
+    []
+  ImporterSettings: !<AssetImporterSettings>
+    {}
+  CompressionSettings: !<own> 00000000-0000-0000-0000-000000000000
+- !<TypeScriptAssetData/fa70bc1b-ec9a-4cda-a85d-0ca6c92dce0f>
+  SvgIcon: ""
+  SetupScript:
+    code: ""
+  Description: ""
+  VersionMajor: 0
+  VersionMinor: 0
+  VersionPatch: 0
+  VersionPrerelease: ""
+  UpdateOrder: 0
+  RunInEditor: false
+  ComponentUid: 25614101-a5ac-49f6-bca3-bc422334b74f
+  ExportUid: 00000000-0000-0000-0000-000000000000
+  PackagePolicy: CanBeUnpacked
+  ScriptInputsHidden:
+    audioMuted: false
+    breathCueTrack: false
+    cycleChimeTrack: false
+    metronomeTrack: false
+  ScriptTypesHidden:
+    {}
+  ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
+  DeclarationFile: !<reference> 00000000-0000-0000-0000-000000000000
+  Tags:
+    []
+  Attachments:
+    []
+  DefaultScriptInputs:
+    - metronomeTrack: !<reference.AudioTrackAsset> 00000000-0000-0000-0000-000000000000
+      cycleChimeTrack: !<reference.AudioTrackAsset> 00000000-0000-0000-0000-000000000000
+      breathCueTrack: !<reference.AudioTrackAsset> 00000000-0000-0000-0000-000000000000
+      audioMuted: false
+  ScriptTypes:
+    -
+      {}
+  InputLines:
+    - // @input Asset.AudioTrackAsset metronomeTrack
+    - // @input Asset.AudioTrackAsset cycleChimeTrack
+    - // @input Asset.AudioTrackAsset breathCueTrack
+    - // @input bool audioMuted
