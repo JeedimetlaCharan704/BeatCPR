@@ -1,46 +1,37 @@
-# Lens Studio & Preview Capabilities Audit: BeatCPR
+# BeatCPR Lens Studio Capabilities Audit
 
-**Target Platform:** Spectacles / Snap SPECS (`targetPlatform: Spectacles`)  
-**Authoring Tool:** Lens Studio `5.25.1` (`Public`, coreVersion `387`, clientVersion `14.31`)  
-**Template:** `Base Template` (`Lens Studio 5.25.1.26112106`)  
-**Testing Environment:** Lens Studio Interactive Preview  
-**Audit Date:** December 2, 2026  
+**Phase:** 0 capability verification only; no app/game scripts added.  
+**Project:** Base Template, Lens Studio 5.25.1, SPECS target.  
+**Audit date:** December 2, 2026.
 
----
+## Direct observations
 
-## 1. Setup & Tooling Status (Verified)
+- The edit scene has roots `ThemeManager` (ScriptComponent), `Camera Object` (Camera + DeviceTracking), `Lighting` (two LightSource children), and `InteractionKit` (`[REQUIRED] Core` and `[OPTIONAL] Visuals` children). Camera Object has zero local position/rotation and unit scale.
+- `ListInstalledPackagesTool` reports four installed packages: InteractionKit, UIKit, Icons, Motion. Their returned package readmes state UIKit depends on InteractionKit and its documented responsibilities include visual controls, panels, text entry, layout, scrolling, and dialogs. Icons are PNG textures; Motion is a tween engine.
+- The visible preview was listed as device `SPECS 27`, `Preview 1`, but its input state was `Preview is Paused`. Runtime behavior could not be demonstrated during this audit.
+- `leaf_status` reports `pluginInstalled: false` and recommends Leaf package 4.0.0+. `list_leaf_scenarios(onDevice:false)` fails because the LEAF plugin is not installed. Therefore no scenarios or preview execution path could be observed. The MCP tool description says ordinary preview scenarios reset the lens and run in preview, but this is tool documentation, not a project test.
+- `QueryLensStudioKnowledgeBase` failed because Lens Studio is not logged in. No claims below rely on that query.
+- `.virtual-scene.json` contains a versioned scene snapshot with scene objects, transforms, and components and is used by the scene MCP documentation as its read snapshot. It is ignored as generated MCP/editor state.
 
-- **Lens Studio Installation & Sign-In:** Verified `Lens Studio 5.25.1` installed (`C:\Program Files\Snap Inc\Lens Studio\Lens Studio.exe`) and signed in.
-- **SPECS Project Created:** `C:\Users\sudha\OneDrive\Documents\BeatCPR\my hackathon project\my hackathon project.esproj` verified with `targetPlatform: Spectacles` and `lensClientCompatibilities: [Spectacles]`.
-- **Included Packages:** `InteractionKit.lspkg`, `UIKit.lspkg`, `Icons.lspkg`, `Motion.lspkg`.
-- **Devpost Learn Skill Pack (`plan-lens`):** Installed (`~\AppData\Local\Programs\antigravity\.agents\skills\plan-lens`).
-- **CLAD Plugin (`ls-clad@ls-extensions` v1.1.0):** Installed and enabled in Claude Code (`claude plugin list`) and installed in Codex (`C:\Users\sudha\.codex\plugins\cache\ls-extensions\ls-clad\1.1.0`).
-- **`lens-studio` MCP Server:** Configured by Lens Studio in `.mcp.json` and `.codex/config.toml` on `http://localhost:50041/mcp`. `claude mcp list` detects it (`Pending approval — run claude to approve` interactively).
+## API and preview capability evidence
 
----
+| Area | Verified evidence | Interactive Preview conclusion |
+|---|---|---|
+| Placement and raycasting | `Support/StudioLib.d.ts` declares `DeviceTracking`, deprecated `DeviceTracking.raycastWorldMesh`, and `WorldRaycast.raycastWorldMesh`, `raycastPlanes` (including screen-position variants); it declares `WorldQueryModule`. | API declarations establish available APIs, not successful surface hits in this paused preview. Placement/raycasting remains unverified here; retain a deterministic placement/demo fallback until exercised. |
+| Hands and pinch | StudioLib declares pinch gesture event types. Installed InteractionKit readme describes interactors, targeting and manipulation, and requires its scene infrastructure for hover/trigger events. | No hand tracking or pinch was exercised. `SIK HandInputData`, `Pinch`, `Interactable`, and `Interactor` support in this specific preview is not confirmed by an observed run. Mouse-pinch simulation remains unverified. |
+| Mouse/key fallback | MCP exposes `InjectPreviewGesture` for tap/touch/key/text input into a named preview. | This proves the preview control tool can inject input, not that Lens runtime receives a particular mouse/key event. Runtime fallback remains planned, not verified. |
+| Audio | `Support/editor.d.ts` declares `AudioTrackAsset` and `AudioComponent` editor asset/component types. | No audio asset or playback was present/tested; playback in preview is unverified. |
+| Text, UI, meshes, materials | `Support/StudioLib.d.ts` declares runtime `Text`, `Text3D`, and material/visual types. `Support/editor.d.ts` declares `Text`, `RenderMeshVisual`, and additive `BlendMode.Add`. Installed UIKit readme documents world-space spatial UI and text entry. | Declarations/package docs establish authoring surfaces only. No generated text, primitive mesh, or black-transparent additive material was rendered in the paused preview. |
+| LEAF | `leaf_status` and scenario-list result above. | LEAF is unavailable until its plugin/package is installed; scenario discovery and execution could not be verified. |
 
-## 2. Capabilities to Verify via `lens-studio` MCP (in Claude Code / Codex)
+## Input abstraction plan (practice aid)
 
-> Note: Phase 2/3 execution runs in Claude Code or Codex with `lens-studio` MCP and `ls-clad`. No Lens runtime APIs are assumed before MCP inspection in that session.
-
-| Capability | Status | Planned Verification / Fallback Strategy |
-| :--- | :---: | :--- |
-| **Surface / World Placement** | Pending MCP check in CLAD | Verify World/Surface placement and gaze reticle raycasting in Interactive Preview. |
-| **Hand Tracking / SIK Pinch** | Pending MCP check in CLAD | Verify `InteractionKit.lspkg` (SIK) mouse-pinch simulation in Interactive Preview. |
-| **Press / Compression Input** | Preview Fallback Planned | Physical two-handed compression depth/force cannot be sensed via mouse in preview. `InputProvider` abstraction: (a) hand/press if reliably supported, (b) SIK pinch/tap, (c) preview click/key fallback + deterministic `DEMO_MODE`. |
-| **Audio Playback** | Pending MCP check in CLAD | Verify `AudioComponent` playback for 110 BPM click and breath/cycle chimes. |
-| **Text / UI & Materials** | Pending MCP check in CLAD | Verify world-space Text components and additive materials (black = transparent). |
-
----
-
-## 3. Input Abstraction Plan (Preview Honesty)
-
-Because Interactive Preview drives interactions via mouse/keyboard rather than physical two-handed chest compressions, `BeatCPR` decouples press input from tempo logic:
+BeatCPR is a CPR practice aid. Keep timing/state logic independent of the physical input source:
 
 ```text
-[SIK Pinch / Hand Event] ───┐
-[Preview Click / Key] ──────┼──> [InputProvider] ──> "press" ──> [TempoEngine] ──> [StateMachine]
-[DEMO_MODE Auto-Simulator] ─┘
+[Hand / SIK event] ───────┐
+[Preview click / key] ────┼──> InputProvider ──> press ──> TempoEngine ──> StateMachine
+[DEMO_MODE simulator] ───┘
 ```
 
-Any preview limitations discovered during MCP inspection and vertical-slice verification will be recorded here honestly without faking sensor support.
+Physical two-handed compression depth/force sensing is not demonstrated by this audit. Select a provider only after its target behavior is exercised; preview limitations should remain explicit, with deterministic `DEMO_MODE` as a development fallback.

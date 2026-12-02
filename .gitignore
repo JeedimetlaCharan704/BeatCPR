@@ -13,6 +13,7 @@ ls-live-instance.json.tmp
 .clad/
 *.log
 *.tmp
+.virtual-scene.json
 .DS_Store
 Thumbs.db
 
