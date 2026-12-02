@@ -1,0 +1,76 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const Config = require('../Assets/Scripts/Config');
+const TempoEngine = require('../Assets/Scripts/TempoEngine');
+const StateMachine = require('../Assets/Scripts/StateMachine');
+
+test('tempo states, debounce, and rolling BPM', () => {
+  const e = new TempoEngine();
+  assert.equal(e.getSnapshot().tempoState, 'READY');
+  e.startCycle();
+  e.recordPress(0);
+  e.recordPress(180); // debounce lower bound accepted
+  assert.equal(e.getSnapshot().tempoState, 'TOO_FAST');
+  const count = e.getSnapshot().totalPresses;
+  e.recordPress(200);
+  assert.equal(e.getSnapshot().totalPresses, count);
+  e.recordPress(780); // 600 ms -> 100 BPM, on-tempo boundary
+  assert.equal(e.getSnapshot().tempoState, 'ON_TEMPO');
+  e.recordPress(1280); // 500 ms -> 120 BPM
+  e.recordPress(1830);
+  e.recordPress(2380);
+  assert.equal(e.getSnapshot().intervals.length, Config.ROLLING_WINDOW_SIZE);
+  assert.ok(Math.abs(e.getSnapshot().rollingBpm - 60000 / ((600 + 500 + 550 + 550) / 4)) < 0.001);
+  e.recordPress(2981); // 601ms -> slow
+  assert.equal(e.getSnapshot().tempoState, 'TOO_SLOW');
+});
+
+test('idle timeout updates state and guidance', () => {
+  const e = new TempoEngine(); e.startCycle(); e.recordPress(100);
+  assert.equal(e.tick(2099).tempoState, 'READY');
+  assert.equal(e.tick(2100).tempoState, 'IDLE');
+  assert.equal(e.getSnapshot().guidance, 'Keep going');
+});
+
+test('accuracy and breath gap isolation', () => {
+  const e = new TempoEngine(); e.startCycle();
+  e.recordPress(0); e.recordPress(545); e.recordPress(1090);
+  assert.equal(e.getSnapshot().accuracyPercent, 100);
+  e.startCycle(); e.recordPress(10000);
+  assert.equal(e.getSnapshot().scoredPresses, 2);
+  assert.equal(e.getSnapshot().lastPressMs, 10000);
+});
+
+test('30-count cycle transitions and three-cycle summary', () => {
+  const sm = new StateMachine();
+  sm.update(3000); assert.equal(sm.getSnapshot().state, 'PLACE');
+  sm.onPlaced(); assert.equal(sm.getSnapshot().state, 'READY');
+  let now = 0;
+  for (let cycle = 1; cycle <= 3; cycle += 1) {
+    for (let n = 0; n < 30; n += 1) { now += 545; sm.onPress(now); }
+    assert.equal(sm.getSnapshot().state, 'BREATHS');
+    if (cycle < 3) {
+      sm.update(5000, now + 5000);
+      assert.equal(sm.getSnapshot().state, 'COMPRESS');
+      now += 5000;
+    } else {
+      sm.update(5000, now + 5000);
+    }
+  }
+  const s = sm.getSnapshot();
+  assert.equal(s.state, 'SUMMARY');
+  assert.deepEqual({ total: s.summary.totalCompressions, cycles: s.summary.cyclesCompleted }, { total: 90, cycles: 3 });
+  assert.ok(s.summary.practiceTip.length > 0);
+});
+
+test('early end, restart, and full reset', () => {
+  const sm = new StateMachine();
+  sm.onEndEarly(); assert.equal(sm.getSnapshot().state, 'SUMMARY');
+  assert.equal(sm.getSnapshot().summary.totalCompressions, 0);
+  sm.onRestart();
+  assert.equal(sm.getSnapshot().state, 'PLACE');
+  assert.equal(sm.getSnapshot().totalCompressions, 0);
+  assert.equal(sm.getSnapshot().tempo.totalPresses, 0);
+  sm.onReset();
+  assert.equal(sm.getSnapshot().state, 'WELCOME');
+});
