@@ -4,6 +4,16 @@ A hands-free CPR cadence practice coach for **Snap SPECS** AR glasses, built in 
 
 > **Disclaimer:** Practice aid only. Not a medical device. BeatCPR does not detect cardiac arrest, measure compression depth, or replace certified CPR training courses.
 
+**[Live Web Showcase & Interactive Tempo Demo](https://jeedimetlacharan704.github.io/BeatCPR/)** · **[Will It Ship? Live Review Pitch](devpost/05-will-it-ship-pitch.md)** · **[Design Brief](devpost/01-design-brief.md)** · **[Preview Test Log](devpost/02-test-log.md)**
+
+---
+
+## Lens Studio `Preview 1` Captures
+
+| Place | Compress (`ON TEMPO`) | Compress (Adaptive) | Breaths (`5s` Arc) | Summary |
+| :---: | :---: | :---: | :---: | :---: |
+| ![Place](docs/screenshots/01-place.jpg) | ![Compress On Tempo](docs/screenshots/02-compress-ontempo.jpg) | ![Compress Adaptive](docs/screenshots/03-compress-faster.jpg) | ![Breaths Countdown](docs/screenshots/04-breaths.jpg) | ![Session Summary](docs/screenshots/05-summary.jpg) |
+
 ---
 
 ## Who It Is For

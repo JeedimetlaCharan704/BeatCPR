@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BeatCPR — Hands-Free AR CPR Cadence Coach for Snap SPECS</title>
+  <meta name="description" content="Hands-free CPR cadence practice lens for Snap SPECS AR glasses. Built in Lens Studio 5.25.1 for Learn AR with SPECS Round 2." />
+  <style>
+    :root {
+      --bg: #070b12;
+      --bg-elevated: #0e1522;
+      --bg-card: #121b2b;
+      --border: rgba(255, 255, 255, 0.1);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --cyan: #00e5ff;
+      --green: #00ff7f;
+      --blue: #00c8ff;
+      --amber: #ffa500;
+      --red: #ff4b4b;
+      --white: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background:
+        radial-gradient(circle at 18% 0%, rgba(0, 229, 255, 0.12), transparent 38%),
+        radial-gradient(circle at 82% 8%, rgba(0, 255, 127, 0.08), transparent 36%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: var(--cyan);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    .disclaimer-bar {
+      background: rgba(255, 165, 0, 0.12);
+      border-bottom: 1px solid rgba(255, 165, 0, 0.3);
+      color: #ffd584;
+      text-align: center;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 8px 16px;
+      letter-spacing: 0.01em;
+    }
+
+    header {
+      padding: 56px 0 40px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+    }
+
+    .badge.accent {
+      border-color: rgba(0, 229, 255, 0.45);
+      background: rgba(0, 229, 255, 0.1);
+      color: var(--cyan);
+    }
+
+    .badge.green {
+      border-color: rgba(0, 255, 127, 0.4);
+      background: rgba(0, 255, 127, 0.09);
+      color: var(--green);
+    }
+
+    h1 {
+      font-size: clamp(2.2rem, 5vw, 3.6rem);
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+      margin-bottom: 16px;
+    }
+
+    h1 span {
+      color: var(--cyan);
+    }
+
+    .lead {
+      font-size: 1.15rem;
+      color: var(--muted);
+      max-width: 720px;
+      margin-bottom: 28px;
+    }
+
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 18px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.94rem;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .btn:hover {
+      text-decoration: none;
+      border-color: rgba(255, 255, 255, 0.3);
+      transform: translateY(-1px);
+    }
+
+    .btn.primary {
+      background: linear-gradient(135deg, #00e5ff, #00ff7f);
+      color: #041016;
+      border: none;
+    }
+
+    section {
+      padding: 52px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    section:last-of-type {
+      border-bottom: none;
+    }
+
+    .section-kicker {
+      color: var(--cyan);
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      margin-bottom: 8px;
+    }
+
+    h2 {
+      font-size: clamp(1.5rem, 3vw, 2.1rem);
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+    }
+
+    .section-desc {
+      color: var(--muted);
+      max-width: 720px;
+      margin-bottom: 28px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+    }
+
+    .card h3 {
+      font-size: 1.05rem;
+      margin-bottom: 8px;
+      color: var(--white);
+    }
+
+    .card p {
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    /* Interactive Browser Showcase */
+    .sim-wrapper {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 24px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 860px) {
+      .sim-wrapper {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .sim-stage {
+      background: radial-gradient(circle at 50% 62%, #132238 0%, #090e17 72%);
+      border: 1px solid rgba(0, 229, 255, 0.25);
+      border-radius: 16px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 410px;
+      position: relative;
+      user-select: none;
+    }
+
+    .sim-top-meta {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .hud-stack {
+      text-align: center;
+      margin: 18px 0 8px;
+      min-height: 112px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .hud-status {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .hud-count {
+      font-size: 1.9rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hud-bpm {
+      font-size: 1rem;
+      color: #cbd5e1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ring-btn {
+      width: 220px;
+      height: 150px;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      outline: none;
+    }
+
+    .ring-btn svg {
+      width: 210px;
+      height: 138px;
+      overflow: visible;
+    }
+
+    .ring-btn:active .ring-pulse {
+      transform: scale(0.92);
+    }
+
+    .ring-pulse {
+      transform-origin: center;
+      transition: transform 0.09s ease-out;
+    }
+
+    .sim-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      margin-top: 16px;
+    }
+
+    .sim-btn {
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .sim-btn.active {
+      border-color: var(--cyan);
+      background: rgba(0, 229, 255, 0.16);
+      color: var(--cyan);
+    }
+
+    .sim-side {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .legend-list {
+      list-style: none;
+      display: grid;
+      gap: 10px;
+      font-size: 0.9rem;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .sim-note {
+      font-size: 0.82rem;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    /* Screenshots Gallery */
+    .shots-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+    }
+
+    .shot-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .shot-card img {
+      width: 100%;
+      height: 330px;
+      object-fit: cover;
+      object-position: center bottom;
+      display: block;
+      background: #05080d;
+    }
+
+    .shot-body {
+      padding: 14px;
+    }
+
+    .shot-state {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      margin-bottom: 4px;
+    }
+
+    .shot-body h3 {
+      font-size: 0.96rem;
+      margin-bottom: 4px;
+    }
+
+    .shot-body p {
+      font-size: 0.83rem;
+      color: var(--muted);
+    }
+
+    /* Verification & Specs Table */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .metric {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .metric-val {
+      font-size: 1.7rem;
+      font-weight: 800;
+      color: var(--green);
+      line-height: 1.15;
+      margin-bottom: 6px;
+    }
+
+    .metric-label {
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    .state-flow {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-top: 12px;
+    }
+
+    .state-pill {
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.82rem;
+    }
+
+    .arrow {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .review-box {
+      background: linear-gradient(135deg, rgba(0, 229, 255, 0.08), rgba(0, 255, 127, 0.06));
+      border: 1px solid rgba(0, 229, 255, 0.3);
+      border-radius: 16px;
+      padding: 24px;
+    }
+
+    .review-box ul {
+      margin: 12px 0 0 20px;
+      color: #dbeafe;
+      display: grid;
+      gap: 8px;
+    }
+
+    footer {
+      padding: 32px 0 48px;
+      color: var(--muted);
+      font-size: 0.85rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="disclaimer-bar">
+    Practice aid. Not a medical device. Take a certified course.
+  </div>
+
+  <header>
+    <div class="container">
+      <div class="badge-row">
+        <span class="badge accent">Learn AR with SPECS · Round 2</span>
+        <span class="badge green">Lens Studio 5.25.1 · TypeScript</span>
+        <span class="badge">5/5 Unit Tests · LEAF E2E Passing · 0 Runtime Errors</span>
+      </div>
+      <h1>Beat<span>CPR</span></h1>
+      <p class="lead">
+        A hands-free CPR cadence practice coach for Snap SPECS AR glasses. Place a lightweight world-locked target ring on a desk, pillow, or training manikin, keep both hands on the target, and follow an adaptive 110 BPM visual + audio rhythm across three 30:2 practice cycles.
+      </p>
+      <div class="cta-row">
+        <a class="btn primary" href="https://github.com/JeedimetlaCharan704/BeatCPR" target="_blank" rel="noopener">View Source on GitHub</a>
+        <a class="btn" href="#simulator">Try Interactive Cadence Demo</a>
+        <a class="btn" href="#screenshots">See Lens Studio Preview 1 Captures</a>
+        <a class="btn" href="https://github.com/JeedimetlaCharan704/BeatCPR/blob/main/devpost/01-design-brief.md" target="_blank" rel="noopener">Design Brief &amp; Docs</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="why-glasses">
+      <div class="section-kicker">Why Glasses</div>
+      <h2>Eyes stay on your hands, not on a wall screen</h2>
+      <p class="section-desc">
+        Built around Snap SPECS's strengths — transparent additive optics, world-locked spatial anchors, and direct audio — without adding heavy meshes or sensor claims the preview cannot verify.
+      </p>
+      <div class="grid-3">
+        <div class="card">
+          <h3>Hands-Free Spatial Target</h3>
+          <p>Pinch once to lock an unlit ring + center cross horizontally onto any practice surface using DeviceTracking surface alignment, freeing both hands immediately.</p>
+        </div>
+        <div class="card">
+          <h3>Peripheral Tempo Shifts</h3>
+          <p>At most 3 HUD lines in view during <code>COMPRESS</code>. A rolling 4-tap BPM engine turns the outer ring green at 100–120 BPM, cyan-blue below 100 BPM, and amber above 120 BPM.</p>
+        </div>
+        <div class="card">
+          <h3>Audible 110 BPM Pacing</h3>
+          <p>Synthesized WAV metronome clicks pulse on the 110 BPM beat, paired with distinct cycle chimes and breath cues so trainees learn steady rhythm by ear and peripheral vision.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="screenshots">
+      <div class="section-kicker">Lens Studio 5.25.1 · VirtualScene Verification</div>
+      <h2>Real Preview 1 Captures</h2>
+      <p class="section-desc">
+        Unedited captures from Lens Studio 5.25.1 <code>Preview 1</code> across the complete placement, pacing, breath-countdown, and end-of-session summary flow.
+      </p>
+      <div class="shots-grid">
+        <article class="shot-card">
+          <img src="screenshots/01-place.jpg" alt="BeatCPR PLACE state showing cyan placement reticle on floor and Pinch to place prompt" />
+          <div class="shot-body">
+            <span class="shot-state">PLACE</span>
+            <h3>Surface Targeting</h3>
+            <p>Cyan floor reticle tracks forward gaze with <code>Look at a flat surface / Pinch to place</code>.</p>
+          </div>
+        </article>
+        <article class="shot-card">
+          <img src="screenshots/02-compress-ontempo.jpg" alt="BeatCPR COMPRESS state showing ON TEMPO, 25/30, 107 BPM and green ring" />
+          <div class="shot-body">
+            <span class="shot-state">COMPRESS · ON TEMPO</span>
+            <h3>100–120 BPM Lock</h3>
+            <p><code>25/30</code> at <code>107 BPM</code> with high-contrast green ring and crisp center cross.</p>
+          </div>
+        </article>
+        <article class="shot-card">
+          <img src="screenshots/03-compress-faster.jpg" alt="BeatCPR COMPRESS state showing Faster prompt, 12/30, 105 BPM and blue ring shift" />
+          <div class="shot-body">
+            <span class="shot-state">COMPRESS · ADAPTIVE</span>
+            <h3>Tempo Correction</h3>
+            <p>Instant cue transitions (<code>Faster</code> / blue shift) as rolling pace dips below target.</p>
+          </div>
+        </article>
+        <article class="shot-card">
+          <img src="screenshots/04-breaths.jpg" alt="BeatCPR BREATHS state showing Give 2 breaths 5s and cyan countdown arc" />
+          <div class="shot-body">
+            <span class="shot-state">BREATHS</span>
+            <h3>5s Countdown Arc</h3>
+            <p>Cyan arc depletes smoothly around the dimmed outer ring between 30-tap cycles.</p>
+          </div>
+        </article>
+        <article class="shot-card">
+          <img src="screenshots/05-summary.jpg" alt="BeatCPR SUMMARY card showing 90 compressions, 106 average BPM, 89 percent accuracy, best streak 26" />
+          <div class="shot-body">
+            <span class="shot-state">SUMMARY</span>
+            <h3>Session Scorecard</h3>
+            <p>Reports total count (90), mean BPM (106), tempo accuracy (89%), and best streak (26).</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="simulator">
+      <div class="section-kicker">Interactive Showcase Demo</div>
+      <h2>Feel BeatCPR's 110 BPM Tempo Engine in Your Browser</h2>
+      <p class="section-desc">
+        Tap the AR target ring or press <strong>Spacebar</strong> (or click <strong>Auto-Pace 110 BPM</strong>) to test BeatCPR's exact <code>100–120 BPM</code> 4-tap rolling window, <code>30:2</code> cycle transition, and color feedback right here.
+      </p>
+      <div class="sim-wrapper">
+        <div class="sim-stage" id="sim-stage">
+          <div class="sim-top-meta">
+            <span id="sim-cycle">Cycle 1 / 3</span>
+            <span id="sim-sound-label">Audio: Off (click Sound to enable)</span>
+          </div>
+
+          <div class="hud-stack">
+            <div class="hud-status" id="hud-status" style="color: var(--cyan);">Pinch / Tap Ring to Begin</div>
+            <div class="hud-count" id="hud-count">0 / 30</div>
+            <div class="hud-bpm" id="hud-bpm">Target: 110 BPM</div>
+          </div>
+
+          <button class="ring-btn" id="tap-ring" aria-label="Tap to record compression beat">
+            <svg viewBox="0 0 220 140">
+              <g class="ring-pulse" id="ring-pulse-group">
+                <ellipse id="outer-ring" cx="110" cy="70" rx="88" ry="50" fill="none" stroke="#ffffff" stroke-width="5" />
+                <ellipse id="inner-ring" cx="110" cy="70" rx="68" ry="38" fill="none" stroke="#00e5ff" stroke-width="4" opacity="0.92" />
+                <line x1="96" y1="70" x2="124" y2="70" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" />
+                <line x1="110" y1="60" x2="110" y2="80" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" />
+              </g>
+            </svg>
+          </button>
+
+          <div class="sim-controls">
+            <button class="sim-btn" id="btn-sound" type="button">Sound: Off</button>
+            <button class="sim-btn" id="btn-autopace" type="button">Auto-Pace 110 BPM</button>
+            <button class="sim-btn" id="btn-reset" type="button">Reset Session</button>
+          </div>
+        </div>
+
+        <div class="sim-side">
+          <div>
+            <h3>Exact Thresholds from <code>Config.js</code> &amp; <code>TempoEngine.js</code></h3>
+            <ul class="legend-list" style="margin-top: 14px;">
+              <li class="legend-item">
+                <span class="swatch" style="background: var(--green);"></span>
+                <span><strong>ON TEMPO</strong>: 100–120 BPM (Green ring)</span>
+              </li>
+              <li class="legend-item">
+                <span class="swatch" style="background: var(--blue);"></span>
+                <span><strong>Faster</strong>: Below 100 BPM (Blue ring)</span>
+              </li>
+              <li class="legend-item">
+                <span class="swatch" style="background: var(--amber);"></span>
+                <span><strong>Slower</strong>: Above 120 BPM (Amber ring)</span>
+              </li>
+              <li class="legend-item">
+                <span class="swatch" style="background: var(--red);"></span>
+                <span><strong>Keep going</strong>: &gt; 2000 ms pause (Red alert)</span>
+              </li>
+              <li class="legend-item">
+                <span class="swatch" style="background: var(--cyan);"></span>
+                <span><strong>BREATHS</strong>: 5 s countdown at tap 30 (Cycles 1–2)</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="sim-note">
+            <strong>Showcase Note:</strong> This interactive widget is a browser visualization replicating BeatCPR's JavaScript pacing logic for quick review. The actual Snap SPECS experience runs inside <strong>Lens Studio 5.25.1</strong> with world-locked <code>MeshBuilder</code> geometry, SIK hand tracking + fallback controls, and synthesized WAV <code>AudioComponent</code> playback.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="architecture">
+      <div class="section-kicker">Architecture &amp; QA Proof</div>
+      <h2>Built &amp; Verified End-to-End</h2>
+      <p class="section-desc">
+        Pure CommonJS logic separates deterministic tempo math from Lens Studio TypeScript scene controllers so cadence math is unit-tested under Node while full runtime transitions are verified inside Lens Studio <code>Preview 1</code>.
+      </p>
+
+      <div class="metrics-grid">
+        <div class="metric">
+          <div class="metric-val">5 / 5</div>
+          <div class="metric-label">Node unit tests passing (<code>node --test tests/beatcpr.test.js</code>)</div>
+        </div>
+        <div class="metric">
+          <div class="metric-val">0 Errors</div>
+          <div class="metric-label">TypeScript compile &amp; <code>RunAndCollectLogsTool</code> runtime logs</div>
+        </div>
+        <div class="metric">
+          <div class="metric-val">LEAF E2E</div>
+          <div class="metric-label"><code>beatcpr-welcome-to-place</code> scenario passes in Lens Studio preview</div>
+        </div>
+        <div class="metric">
+          <div class="metric-val">~70.4 s</div>
+          <div class="metric-label">3-cycle simulated run verified (90 taps, 106 BPM avg, 89–90% accuracy)</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>State Machine Flow</h3>
+        <div class="state-flow">
+          <span class="state-pill">WELCOME (3s)</span>
+          <span class="arrow">→</span>
+          <span class="state-pill">PLACE (Tap/Pinch)</span>
+          <span class="arrow">→</span>
+          <span class="state-pill">READY</span>
+          <span class="arrow">→</span>
+          <span class="state-pill">COMPRESS (30 taps)</span>
+          <span class="arrow">→</span>
+          <span class="state-pill">BREATHS (5s arc)</span>
+          <span class="arrow">→</span>
+          <span class="state-pill">SUMMARY (After Cycle 3)</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="will-it-ship">
+      <div class="section-kicker">Will It Ship? Live Review Focus</div>
+      <h2>Feedback Questions for Judges</h2>
+      <div class="review-box">
+        <p>
+          <strong>Status:</strong> Working Lens Studio 5.25.1 SPECS prototype with SIK <code>Interactable</code> pinch input, keyboard/touch preview fallbacks (<code>R</code>, <code>E</code>, <code>Space</code>), 3-cycle <code>DEMO_MODE</code> script runner, LEAF test scenario, and full Devpost documentation in <code>devpost/</code>.
+        </p>
+        <ul>
+          <li>On physical Snap SPECS hardware (which we do not own yet), should the horizontal target ring sit slightly larger or brighter on dark/bright surfaces to balance transparent optics?</li>
+          <li>For Round 2 final submission before Dec 7, would adding an optional 10-tap quick demo toggle or subtle audio breath pulse add clarity without breaking minimalism?</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="container">
+    <span>BeatCPR · MIT License · Practice aid. Not a medical device. Take a certified course.</span>
+    <span>
+      <a href="https://github.com/JeedimetlaCharan704/BeatCPR" target="_blank" rel="noopener">GitHub Repo</a> ·
+      <a href="https://github.com/JeedimetlaCharan704/BeatCPR/blob/main/devpost/02-test-log.md" target="_blank" rel="noopener">Preview Test Log</a> ·
+      <a href="https://github.com/JeedimetlaCharan704/BeatCPR/blob/main/devpost/04-demo-script.md" target="_blank" rel="noopener">Demo Video Script</a>
+    </span>
+  </footer>
+
+  <script>
+    (function () {
+      const TARGET_BPM = 110;
+      const MIN_ON_TEMPO_BPM = 100;
+      const MAX_ON_TEMPO_BPM = 120;
+      const ROLLING_WINDOW = 4;
+      const COMPRESSIONS_PER_CYCLE = 30;
+      const TOTAL_CYCLES = 3;
+      const IDLE_MS = 2000;
+      const BREATH_SECONDS = 5;
+
+      let state = "READY";
+      let cycle = 1;
+      let cycleCount = 0;
+      let totalCount = 0;
+      let onTempoCount = 0;
+      let streak = 0;
+      let bestStreak = 0;
+      let intervals = [];
+      let allBpmSamples = [];
+      let lastTapMs = 0;
+      let idleTimer = null;
+      let breathTimer = null;
+      let autoPaceTimer = null;
+      let soundOn = false;
+      let audioCtx = null;
+
+      const hudStatus = document.getElementById("hud-status");
+      const hudCount = document.getElementById("hud-count");
+      const hudBpm = document.getElementById("hud-bpm");
+      const simCycle = document.getElementById("sim-cycle");
+      const outerRing = document.getElementById("outer-ring");
+      const innerRing = document.getElementById("inner-ring");
+      const pulseGroup = document.getElementById("ring-pulse-group");
+      const tapRing = document.getElementById("tap-ring");
+      const btnSound = document.getElementById("btn-sound");
+      const btnAuto = document.getElementById("btn-autopace");
+      const btnReset = document.getElementById("btn-reset");
+      const soundLabel = document.getElementById("sim-sound-label");
+
+      function playTone(freq, durMs) {
+        if (!soundOn) return;
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          audioCtx = new Ctx();
+        }
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.16, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + durMs / 1000);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + durMs / 1000);
+      }
+
+      function pulseVisual() {
+        pulseGroup.style.transform = "scale(0.93)";
+        setTimeout(() => {
+          pulseGroup.style.transform = "scale(1)";
+        }, 90);
+      }
+
+      function setColors(innerColor, outerColor) {
+        innerRing.setAttribute("stroke", innerColor);
+        outerRing.setAttribute("stroke", outerColor || "#ffffff");
+      }
+
+      function renderSummary() {
+        state = "SUMMARY";
+        stopAutoPace();
+        clearTimeout(idleTimer);
+        const avgBpm = allBpmSamples.length
+          ? Math.round(allBpmSamples.reduce((a, b) => a + b, 0) / allBpmSamples.length)
+          : 0;
+        const pct = totalCount > 0 ? Math.round((onTempoCount / totalCount) * 100) : 0;
+        hudStatus.textContent = "SESSION COMPLETE";
+        hudStatus.style.color = "var(--green)";
+        hudCount.textContent = `${totalCount} Compressions`;
+        hudBpm.textContent = `Avg ${avgBpm} BPM · ${pct}% On-Tempo · Best Streak ${bestStreak}`;
+        simCycle.textContent = "Summary (Reset to run again)";
+        setColors("#00ff7f", "#00ff7f");
+      }
+
+      function startBreaths() {
+        state = "BREATHS";
+        clearTimeout(idleTimer);
+        let rem = BREATH_SECONDS;
+        playTone(660, 140);
+        setColors("#00e5ff", "#64748b");
+        hudStatus.style.color = "var(--cyan)";
+        hudCount.textContent = `Give 2 breaths — ${rem}s`;
+        hudBpm.textContent = `Cycle ${cycle} of ${TOTAL_CYCLES} complete`;
+
+        clearInterval(breathTimer);
+        breathTimer = setInterval(() => {
+          rem -= 1;
+          if (rem <= 0) {
+            clearInterval(breathTimer);
+            cycle += 1;
+            cycleCount = 0;
+            intervals = [];
+            lastTapMs = 0;
+            state = "COMPRESS";
+            playTone(880, 120);
+            simCycle.textContent = `Cycle ${cycle} / ${TOTAL_CYCLES}`;
+            hudStatus.textContent = "Resume Compressions";
+            hudCount.textContent = `0 / ${COMPRESSIONS_PER_CYCLE}`;
+            hudBpm.textContent = `Target: ${TARGET_BPM} BPM`;
+            setColors("#00e5ff", "#ffffff");
+          } else {
+            hudCount.textContent = `Give 2 breaths — ${rem}s`;
+          }
+        }, 1000);
+      }
+
+      function recordTap() {
+        if (state === "BREATHS" || state === "SUMMARY") return;
+        state = "COMPRESS";
+        const now = performance.now();
+        pulseVisual();
+        playTone(1046, 35);
+
+        let instantBpm = TARGET_BPM;
+        let label = "ON TEMPO";
+        let color = "#00ff7f";
+
+        if (lastTapMs > 0) {
+          const dt = Math.max(180, Math.min(2500, now - lastTapMs));
+          intervals.push(dt);
+          if (intervals.length > ROLLING_WINDOW) intervals.shift();
+          const meanDt = intervals.reduce((a, b) => a + b, 0) / intervals.length;
+          instantBpm = Math.round(60000 / meanDt);
+          allBpmSamples.push(instantBpm);
+
+          if (instantBpm < MIN_ON_TEMPO_BPM) {
+            label = "Faster";
+            color = "#00c8ff";
+            streak = 0;
+          } else if (instantBpm > MAX_ON_TEMPO_BPM) {
+            label = "Slower";
+            color = "#ffa500";
+            streak = 0;
+          } else {
+            onTempoCount += 1;
+            streak += 1;
+            if (streak > bestStreak) bestStreak = streak;
+          }
+        } else {
+          onTempoCount += 1;
+          streak = 1;
+          if (streak > bestStreak) bestStreak = streak;
+        }
+
+        lastTapMs = now;
+        cycleCount += 1;
+        totalCount += 1;
+
+        simCycle.textContent = `Cycle ${cycle} / ${TOTAL_CYCLES}`;
+        hudStatus.textContent = label;
+        hudStatus.style.color = color;
+        hudCount.textContent = `${cycleCount} / ${COMPRESSIONS_PER_CYCLE}`;
+        hudBpm.textContent = `${instantBpm} BPM`;
+        setColors(color, "#ffffff");
+
+        clearTimeout(idleTimer);
+        idleTimer = setTimeout(() => {
+          if (state === "COMPRESS") {
+            hudStatus.textContent = "Keep going";
+            hudStatus.style.color = "var(--red)";
+            setColors("#ff4b4b", "#ff4b4b");
+          }
+        }, IDLE_MS);
+
+        if (cycleCount >= COMPRESSIONS_PER_CYCLE) {
+          if (cycle >= TOTAL_CYCLES) {
+            renderSummary();
+          } else {
+            startBreaths();
+          }
+        }
+      }
+
+      function stopAutoPace() {
+        if (autoPaceTimer) {
+          clearInterval(autoPaceTimer);
+          autoPaceTimer = null;
+          btnAuto.classList.remove("active");
+          btnAuto.textContent = "Auto-Pace 110 BPM";
+        }
+      }
+
+      function resetAll() {
+        stopAutoPace();
+        clearTimeout(idleTimer);
+        clearInterval(breathTimer);
+        state = "READY";
+        cycle = 1;
+        cycleCount = 0;
+        totalCount = 0;
+        onTempoCount = 0;
+        streak = 0;
+        bestStreak = 0;
+        intervals = [];
+        allBpmSamples = [];
+        lastTapMs = 0;
+        simCycle.textContent = `Cycle 1 / ${TOTAL_CYCLES}`;
+        hudStatus.textContent = "Pinch / Tap Ring to Begin";
+        hudStatus.style.color = "var(--cyan)";
+        hudCount.textContent = `0 / ${COMPRESSIONS_PER_CYCLE}`;
+        hudBpm.textContent = `Target: ${TARGET_BPM} BPM`;
+        setColors("#00e5ff", "#ffffff");
+      }
+
+      tapRing.addEventListener("click", recordTap);
+
+      document.addEventListener("keydown", (e) => {
+        if (e.code === "Space" && document.activeElement !== btnAuto && document.activeElement !== btnReset && document.activeElement !== btnSound) {
+          e.preventDefault();
+          recordTap();
+        }
+      });
+
+      btnSound.addEventListener("click", () => {
+        soundOn = !soundOn;
+        btnSound.classList.toggle("active", soundOn);
+        btnSound.textContent = soundOn ? "Sound: On" : "Sound: Off";
+        soundLabel.textContent = soundOn ? "Audio: Synthesized Web Audio Clicks Active" : "Audio: Off (click Sound to enable)";
+        if (soundOn) playTone(880, 60);
+      });
+
+      btnAuto.addEventListener("click", () => {
+        if (autoPaceTimer) {
+          stopAutoPace();
+          return;
+        }
+        if (state === "SUMMARY") resetAll();
+        btnAuto.classList.add("active");
+        btnAuto.textContent = "Stop Auto-Pace";
+        recordTap();
+        autoPaceTimer = setInterval(() => {
+          if (state === "COMPRESS" || state === "READY") {
+            recordTap();
+          }
+        }, Math.round(60000 / TARGET_BPM));
+      });
+
+      btnReset.addEventListener("click", resetAll);
+    })();
+  </script>
+</body>
+</html>
