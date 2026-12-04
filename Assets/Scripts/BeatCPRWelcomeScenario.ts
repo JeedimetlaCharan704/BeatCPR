@@ -5,7 +5,8 @@ import {findSceneObjectByName, sleep} from "Leaf.lspkg/Utils/common/Utils"
 @component
 export class BeatCPRWelcomeScenario extends Scenario {
   async run(): Promise<void> {
-    await sleep(1000)
+    // Observe WELCOME before its configured 3 second timeout advances to PLACE.
+    await sleep(100)
     const welcome = findSceneObjectByName("WelcomeText")
     const status = findSceneObjectByName("StatusText")
     const reticle = findSceneObjectByName("PlacementReticle")

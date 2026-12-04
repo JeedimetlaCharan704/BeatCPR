@@ -5,9 +5,9 @@
     - !<own> 00000000-0000-0065-0000-000000000064
     - !<own> 0005641c-028d-459a-0000-000000014b4d
     - !<own> f5d74682-203a-4970-81ea-9fa7b88c96bb
-    - !<own> 90a8792f-84e8-4ae6-838c-4b4bd5fc08fb
     - !<own> 8a618292-d828-4483-b335-22043c420897
     - !<own> ea5ab177-ef71-4d03-8880-a05dca76cc69
+    - !<own> 016ab89a-ab47-436e-944c-74a3d77eda90
   layers: !<Layers/267ee9a7-aff2-4f9d-9a49-f71214747d03>
     userLayers:
       - id: 1
@@ -195,6 +195,21 @@
     - !<own> 276368e3-f687-4cc6-947d-24de3a78c9af
   Components:
     []
+- !<SceneObject/016ab89a-ab47-436e-944c-74a3d77eda90>
+  PrefabRemaps:
+    []
+  Name: LEAF Plugin Bridge
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> 177f6ead-adc8-465c-82b6-af2956f309ce
 - !<SceneObject/0451d993-a1f7-464e-9b69-32c0d9af8ed7>
   PrefabRemaps:
     []
@@ -466,6 +481,22 @@
     - !<own> a6af4948-9adc-4052-ae22-db902dd2764e
   Components:
     []
+- !<ScriptComponent/177f6ead-adc8-465c-82b6-af2956f309ce>
+  PrefabRemaps:
+    []
+  Name: MessagingBridge
+  Enabled: true
+  ScriptAsset: !<reference> 9aa407db-2872-4afc-a162-cf7faf2a0f29
+  ScriptInputsDefault:
+    {}
+  ScriptTypesDefault:
+    {}
+  ScriptInputs:
+    "":
+      {}
+  ScriptTypes:
+    "":
+      {}
 - !<SceneObject/181c239f-175e-4912-94fc-d37a2599b2d6>
   PrefabRemaps:
     []
@@ -1035,7 +1066,7 @@
   TouchHandler: !<reference> 00000000-0000-0000-0000-000000000000
   EnableRichText: false
   SizeToFit: false
-  FontSize: 40.000000
+  FontSize: 54.000000
   ExtrusionDepth: 0.400000
   ExtrudeDirection: Both
   FontSource: !<reference> 00000000-0000-0000-0000-000000000000
@@ -1105,7 +1136,7 @@
   TouchHandler: !<reference> 00000000-0000-0000-0000-000000000000
   EnableRichText: false
   SizeToFit: false
-  FontSize: 40.000000
+  FontSize: 54.000000
   ExtrusionDepth: 0.400000
   ExtrudeDirection: Both
   FontSource: !<reference> 00000000-0000-0000-0000-000000000000
@@ -1422,6 +1453,7 @@
       cardRoot: !<reference.SceneObject> e22ed028-d843-40d2-8cd2-dd5eb851adbe
       summaryTextObject: !<reference.SceneObject> 1b809a02-5512-4a31-aeb6-1e622c9f6e2f
       cameraObject: !<reference.SceneObject> 00000000-0000-0065-0000-000000000064
+      backdropMaterial: !<reference.Material> 70d03593-c7b4-410a-ae5c-75cb82ee32dc
   ScriptTypes:
     "":
       {}
@@ -1772,21 +1804,6 @@
     - !<own> 8cb3dd13-6ebf-41e6-9a23-94a69dd96f87
   Components:
     []
-- !<SceneObject/90a8792f-84e8-4ae6-838c-4b4bd5fc08fb>
-  PrefabRemaps:
-    []
-  Name: LEAF Plugin Bridge
-  Enabled: true
-  Layers: 1
-  LocalTransform: !<TransformEntity>
-    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
-    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
-    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
-    HasSegmentScaleCompensation: false
-  Children:
-    []
-  Components:
-    - !<own> cc934a10-b1b6-4fa5-b48d-01d95742b3d6
 - !<Text3D/9188e472-7508-4dd5-9430-a34a9a46f4c4>
   PrefabRemaps:
     []
@@ -1807,7 +1824,7 @@
   TouchHandler: !<reference> 00000000-0000-0000-0000-000000000000
   EnableRichText: false
   SizeToFit: false
-  FontSize: 40.000000
+  FontSize: 54.000000
   ExtrusionDepth: 0.400000
   ExtrudeDirection: Both
   FontSource: !<reference> 00000000-0000-0000-0000-000000000000
@@ -1914,7 +1931,7 @@
   TouchHandler: !<reference> 00000000-0000-0000-0000-000000000000
   EnableRichText: false
   SizeToFit: false
-  FontSize: 40.000000
+  FontSize: 54.000000
   ExtrusionDepth: 0.400000
   ExtrudeDirection: Both
   FontSource: !<reference> 00000000-0000-0000-0000-000000000000
@@ -2065,7 +2082,7 @@
   Enabled: true
   ScriptAsset: !<reference> b975540f-b1d2-49e9-b905-32eb63dff24e
   ScriptInputsDefault:
-    {}
+    showPracticePad: true
   ScriptTypesDefault:
     {}
   ScriptInputs:
@@ -2073,6 +2090,7 @@
       reticleRoot: !<reference.SceneObject> 2c3e327c-e91e-4e00-aec0-1eec2c262ad0
       targetRoot: !<reference.SceneObject> 4a887af6-a40d-4785-b385-d5edeb353ddb
       material: !<reference.Material> 70d03593-c7b4-410a-ae5c-75cb82ee32dc
+      showPracticePad: true
   ScriptTypes:
     "":
       {}
@@ -2424,22 +2442,6 @@
     - !<own> 0a0e1d78-8246-4f5b-ab1a-fdc51837956d
   Components:
     []
-- !<ScriptComponent/cc934a10-b1b6-4fa5-b48d-01d95742b3d6>
-  PrefabRemaps:
-    []
-  Name: MessagingBridge
-  Enabled: true
-  ScriptAsset: !<reference> 9aa407db-2872-4afc-a162-cf7faf2a0f29
-  ScriptInputsDefault:
-    {}
-  ScriptTypesDefault:
-    {}
-  ScriptInputs:
-    "":
-      {}
-  ScriptTypes:
-    "":
-      {}
 - !<Skin/ccf4d3bc-d3c2-4580-b9c5-62f164ef7eef>
   PrefabRemaps:
     []
@@ -3019,7 +3021,7 @@
   TouchHandler: !<reference> 00000000-0000-0000-0000-000000000000
   EnableRichText: false
   SizeToFit: false
-  FontSize: 40.000000
+  FontSize: 54.000000
   ExtrusionDepth: 0.400000
   ExtrudeDirection: Both
   FontSource: !<reference> 00000000-0000-0000-0000-000000000000

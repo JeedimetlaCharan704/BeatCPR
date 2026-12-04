@@ -31,6 +31,7 @@
   ScriptInputsHidden:
     material: false
     reticleRoot: false
+    showPracticePad: false
     targetRoot: false
   ScriptTypesHidden:
     {}
@@ -44,6 +45,7 @@
     - reticleRoot: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
       targetRoot: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
       material: !<reference.Material> 00000000-0000-0000-0000-000000000000
+      showPracticePad: true
   ScriptTypes:
     -
       {}
@@ -51,3 +53,4 @@
     - // @input SceneObject reticleRoot
     - // @input SceneObject targetRoot
     - // @input Asset.Material material
+    - // @input bool showPracticePad = true

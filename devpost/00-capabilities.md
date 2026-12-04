@@ -1,9 +1,9 @@
 ﻿# BeatCPR Live Verification Capabilities
 
-**Verification date:** December 2, 2026  
-**Target:** Lens Studio Preview 1, SPECS 27, Interactive  
-**Coverage:** Slices 1–6 and quality gates  
-**Current saved default:** `BeatCPRController.demoMode = false`
+**Verification date:** December 4, 2026 (updated from Dec 2 baseline)  
+**Target:** Lens Studio 5.25.1 `Preview 1`, SPECS 27, Interactive  
+**Coverage:** Slices 1–6, Round 2 visual/compatibility upgrades, 2 LEAF scenarios, and 6 Node unit tests  
+**Current saved default:** `BeatCPRController.demoMode = false`, `TargetVisuals.showPracticePad = true`, `SummaryController.backdropMaterial = vertexBaseColorMaterial`
 
 ## Runtime results
 
@@ -22,8 +22,12 @@
 
 - TypeScript recompilation succeeded after adding the LEAF scenario/index.
 - Final Preview 1 refresh ran with the saved default `demoMode: false`; `WelcomeText` was enabled and the disclaimer was present.
-- Final `RunAndCollectLogsTool` refresh: `errors: []` (0 errors, 0 warnings). Informational/debug lines included InteractionKit startup, audio file opens, and LEAF scenario registration; these were not warnings.
-- Final post-fix verification: TypeScript recompilation succeeded with 0 errors; the requested single-tap PLACE→READY, `E`→SUMMARY, and single-tap SUMMARY→PLACE transitions all matched the expected live runtime state, and PLACE persisted through a 0.75 s follow-up query. LEAF `beatcpr-welcome-to-place` succeeded. `RunAndCollectLogsTool` on Preview 1 returned 0 errors and 0 warnings. Project save succeeded. The final `node --test tests/beatcpr.test.js` run passed all 5 tests (0 failed; 182.8 ms).
+- Final `RunAndCollectLogsTool` refresh (Dec 4): `status: success`, `errors: []` (0 errors, 0 warnings).
+- Both LEAF E2E scenarios passed on Preview (`onDevice: false`): `beatcpr-welcome-to-place` (`status: succeeded`) and `beatcpr-ready-compress-summary` (`status: succeeded`).
+- `RecompileTypeScriptTool`: `status: succeeded`, 0 errors. `model.project.save()`: `Execution Succeeded`.
+- Dec 4 `Preview 1` verification captured `WELCOME`, `PLACE`, `READY`, `COMPRESS` (`ON TEMPO` and `Faster`), `BREATHS` (`Cycle 1/3 done / Give 2 breaths — 5s`), and `SUMMARY` (`SummaryBorder` cyan outline around `SummaryBackdrop`, `90` compressions, `110 BPM` average, `83%` tempo accuracy, best streak `19`).
+- `Text3D` objects (`WelcomeText`, `StatusText`, `CounterText`, `BpmText`, `SummaryText`) updated to size `54` cleanly without overlaps.
+- Final `node --test tests/beatcpr.test.js`: 6 passed, 0 failed (`271.9738 ms`).
 - The complete test command and output are recorded in [02-test-log.md](02-test-log.md).
 
 ## Limits and non-claims

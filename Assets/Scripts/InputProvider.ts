@@ -11,6 +11,7 @@ export class InputProvider extends BaseScriptComponent {
 
   public onAction: (action: string) => void;
   private demo: boolean = false;
+  private demoCompleted: boolean = false;
   private started: boolean = false;
   private nextDemoMs: number = 0;
   private demoIndex: number = 0;
@@ -26,6 +27,10 @@ export class InputProvider extends BaseScriptComponent {
         this.emit("reset");
       } else if (e.key === Keys.E) {
         this.emit("end");
+      } else if (e.key === Keys.D) {
+        this.demo = !this.demo;
+        this.resetDemo();
+        print("BeatCPR demoMode=" + this.demo);
       } else if (e.key === Keys.Space) {
         this.dispatch();
       }
@@ -34,25 +39,33 @@ export class InputProvider extends BaseScriptComponent {
     this.createEvent("OnStartEvent").bind(() => {
       this.started = true;
       if (this.target) {
-        const collider = (this.target.getComponent("Physics.ColliderComponent") ||
-          this.target.createComponent("Physics.ColliderComponent")) as ColliderComponent;
-        const box = Shape.createBoxShape();
-        box.size = new vec3(
-          Config.TARGET_DIAMETER_CM,
-          Config.COLLIDER_HEIGHT_CM,
-          Config.TARGET_DIAMETER_CM
-        );
-        collider.shape = box;
+        try {
+          const collider = (this.target.getComponent("Physics.ColliderComponent") ||
+            this.target.createComponent("Physics.ColliderComponent")) as ColliderComponent;
+          const box = Shape.createBoxShape();
+          box.size = new vec3(
+            Config.TARGET_DIAMETER_CM,
+            Config.COLLIDER_HEIGHT_CM,
+            Config.TARGET_DIAMETER_CM
+          );
+          collider.shape = box;
 
-        const interactable = (this.target.getComponent(Interactable.getTypeName()) ||
-          this.target.createComponent(Interactable.getTypeName())) as Interactable;
-        interactable.onTriggerStart.add(() => this.dispatch());
+          const interactable = (this.target.getComponent(Interactable.getTypeName()) ||
+            this.target.createComponent(Interactable.getTypeName())) as Interactable;
+          interactable.onTriggerStart.add(() => this.dispatch());
+        } catch (err) {
+          print("BeatCPR SIK collider setup skipped: " + err);
+        }
       }
 
-      const hands = HandInputData.getInstance();
-      (["left", "right"] as ("left" | "right")[]).forEach((side) => {
-        hands.getHand(side).onPinchDown.add(() => this.dispatch());
-      });
+      try {
+        const hands = HandInputData.getInstance();
+        (["left", "right"] as ("left" | "right")[]).forEach((side) => {
+          hands.getHand(side).onPinchDown.add(() => this.dispatch());
+        });
+      } catch (err) {
+        print("BeatCPR HandInputData skipped: " + err);
+      }
 
       this.createEvent("UpdateEvent").bind(() => this.tickDemo());
     });
@@ -66,6 +79,7 @@ export class InputProvider extends BaseScriptComponent {
   public resetDemo() {
     this.demoIndex = 0;
     this.demoPressStarted = false;
+    this.demoCompleted = false;
     this.demoPlaceAtMs = getTime() * 1000 + Config.DEMO_PLACE_DELAY_MS;
     this.nextDemoMs = 0;
   }
@@ -95,7 +109,7 @@ export class InputProvider extends BaseScriptComponent {
   }
 
   private tickDemo() {
-    if (!this.demo || !this.started || !this.controller) return;
+    if (!this.demo || this.demoCompleted || !this.started || !this.controller) return;
     const snap = this.controller.getState();
     if (!snap) return;
 
@@ -114,13 +128,18 @@ export class InputProvider extends BaseScriptComponent {
     if (state === "READY" && !this.demoPressStarted) {
       this.demoPressStarted = true;
       this.emit("press");
-      this.nextDemoMs = nowMs + seq[this.demoIndex++ % seq.length];
+      const step = seq[this.demoIndex++ % seq.length];
+      this.nextDemoMs = nowMs + step;
       return;
     }
     if (state === "COMPRESS") {
       if (this.nextDemoMs === 0 || nowMs >= this.nextDemoMs) {
         this.emit("press");
-        this.nextDemoMs = nowMs + seq[this.demoIndex++ % seq.length];
+        const step = seq[this.demoIndex++ % seq.length];
+        this.nextDemoMs =
+          this.nextDemoMs > 0
+            ? Math.max(nowMs + Config.MIN_PRESS_DEBOUNCE_MS, this.nextDemoMs + step)
+            : nowMs + step;
       }
       return;
     }
@@ -130,7 +149,7 @@ export class InputProvider extends BaseScriptComponent {
       return;
     }
     if (state === "SUMMARY") {
-      this.demo = false;
+      this.demoCompleted = true;
     }
   }
 }

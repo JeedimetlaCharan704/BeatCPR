@@ -47,7 +47,8 @@ export class BeatCPRController extends BaseScriptComponent {
       if (this.targetVisuals) this.targetVisuals.placeAtGaze(this.cameraObject);
       this.machine.onPlaced();
     } else if (action === "press") {
-      this.machine.onPress(getTime() * 1000);
+      const next = this.machine.onPress(getTime() * 1000);
+      if (this.targetVisuals) this.targetVisuals.onPress(next);
     } else if (action === "restart") {
       this.machine.onRestart();
     } else if (action === "reset") {

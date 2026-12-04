@@ -74,3 +74,24 @@ test('early end, restart, and full reset', () => {
   sm.onReset();
   assert.equal(sm.getSnapshot().state, 'WELCOME');
 });
+
+test('config practice pad dimensions, rebound timing, and cycle numbers stay consistent', () => {
+  assert.ok(Config.PAD_WIDTH_CM >= Config.TARGET_DIAMETER_CM);
+  assert.ok(Config.PAD_DEPTH_CM >= Config.PAD_CHEST_SIZE_CM);
+  assert.ok(Config.PRESS_FLASH_DURATION_SEC > 0 && Config.PRESS_REBOUND_DROP_CM > 0);
+  const sm = new StateMachine();
+  sm.update(Config.WELCOME_DURATION_SEC * 1000);
+  sm.onPlaced();
+  let t = 1000;
+  for (let i = 0; i < Config.COMPRESSIONS_PER_CYCLE; i += 1) {
+    t += 545;
+    sm.onPress(t);
+  }
+  const breathSnap = sm.getSnapshot();
+  assert.equal(breathSnap.state, 'BREATHS');
+  assert.equal(breathSnap.cycle, 1);
+  sm.update(Config.BREATHS_DURATION_SEC * 1000, t + Config.BREATHS_DURATION_SEC * 1000);
+  const nextSnap = sm.getSnapshot();
+  assert.equal(nextSnap.state, 'COMPRESS');
+  assert.equal(nextSnap.cycle, 2);
+});

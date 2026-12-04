@@ -16,6 +16,7 @@ export class TargetVisuals extends BaseScriptComponent {
   @input reticleRoot: SceneObject;
   @input targetRoot: SceneObject;
   @input material: Material;
+  @input showPracticePad: boolean = true;
 
   private outerRing: MeshEntry;
   private crossMarker: MeshEntry;
@@ -23,11 +24,17 @@ export class TargetVisuals extends BaseScriptComponent {
   private pulseRing: MeshEntry;
   private breathRing: MeshEntry;
   private reticleRing: MeshEntry;
+  private impactDisc: MeshEntry;
+  private torsoPad: MeshEntry;
+  private torsoTrim: MeshEntry;
+  private chestCushion: MeshEntry;
 
   private currentColor: number[] = Config.COLORS.ON_TEMPO.slice();
   private fromColor: number[] = Config.COLORS.ON_TEMPO.slice();
   private goalColor: number[] = Config.COLORS.ON_TEMPO.slice();
   private colorStartSec: number = 0;
+  private pressFlashStartSec: number = -10;
+  private pressFlashColor: number[] = Config.COLORS.ON_TEMPO.slice();
   private lastBreathRatio: number = 1;
   private placed: boolean = false;
 
@@ -41,6 +48,31 @@ export class TargetVisuals extends BaseScriptComponent {
     this.targetRoot.getTransform().setLocalScale(vec3.one());
 
     const radius = Config.TARGET_DIAMETER_CM / 2;
+    this.torsoPad = this.makeRect(
+      this.targetRoot,
+      "PracticeTorsoBase",
+      Config.PAD_WIDTH_CM,
+      Config.PAD_DEPTH_CM,
+      -0.65,
+      Config.COLORS.PAD_BASE
+    );
+    this.torsoTrim = this.makeRectOutline(
+      this.targetRoot,
+      "PracticePadOutline",
+      Config.PAD_WIDTH_CM + 0.6,
+      Config.PAD_DEPTH_CM + 0.6,
+      0.55,
+      -0.55,
+      Config.COLORS.PAD_TRIM
+    );
+    this.chestCushion = this.makeRect(
+      this.targetRoot,
+      "PracticeChestCushion",
+      Config.PAD_CHEST_SIZE_CM,
+      Config.PAD_CHEST_SIZE_CM,
+      -0.35,
+      Config.COLORS.PAD_CHEST
+    );
     this.outerRing = this.makeRing(
       this.targetRoot,
       "TargetOuterRing",
@@ -56,6 +88,13 @@ export class TargetVisuals extends BaseScriptComponent {
       Config.HEART_RADIUS_CM,
       Config.HEART_SEGMENTS,
       Config.COLORS.TARGET_HEART
+    );
+    this.impactDisc = this.makeDisc(
+      this.targetRoot,
+      "TargetPressFlash",
+      Config.HEART_RADIUS_CM * 2.1,
+      Config.HEART_SEGMENTS,
+      Config.COLORS.ON_TEMPO
     );
     this.pulseRing = this.makeRing(
       this.targetRoot,
@@ -190,6 +229,48 @@ export class TargetVisuals extends BaseScriptComponent {
     return this.createMeshEntry(this.targetRoot, "TargetCross", pos, idx, Config.COLORS.NEUTRAL);
   }
 
+  private makeRect(
+    parent: SceneObject,
+    name: string,
+    width: number,
+    depth: number,
+    y: number,
+    color: number[]
+  ): MeshEntry {
+    const hw = width / 2;
+    const hd = depth / 2;
+    const pos = [-hw, y, -hd, hw, y, -hd, hw, y, hd, -hw, y, hd];
+    const idx = [0, 2, 1, 0, 3, 2];
+    return this.createMeshEntry(parent, name, pos, idx, color);
+  }
+
+  private makeRectOutline(
+    parent: SceneObject,
+    name: string,
+    width: number,
+    depth: number,
+    thickness: number,
+    y: number,
+    color: number[]
+  ): MeshEntry {
+    const hw = width / 2;
+    const hd = depth / 2;
+    const t = thickness;
+    const pos = [
+      -hw, y, -hd,          hw, y, -hd,          hw, y, -hd + t,      -hw, y, -hd + t,
+      -hw, y, hd - t,       hw, y, hd - t,       hw, y, hd,           -hw, y, hd,
+      -hw, y, -hd + t,     -hw + t, y, -hd + t, -hw + t, y, hd - t,   -hw, y, hd - t,
+       hw - t, y, -hd + t,  hw, y, -hd + t,      hw, y, hd - t,        hw - t, y, hd - t
+    ];
+    const idx = [
+      0, 2, 1, 0, 3, 2,
+      4, 6, 5, 4, 7, 6,
+      8, 10, 9, 8, 11, 10,
+      12, 14, 13, 12, 15, 14
+    ];
+    return this.createMeshEntry(parent, name, pos, idx, color);
+  }
+
   private recolor(entry: MeshEntry, color: number[]) {
     if (!entry) return;
     if (
@@ -236,11 +317,17 @@ export class TargetVisuals extends BaseScriptComponent {
   public setState(state: string, snap: any) {
     if (!this.outerRing) return;
     const inTargetFlow = state === "READY" || state === "COMPRESS" || state === "BREATHS";
+    const showPad = !!this.showPracticePad && inTargetFlow;
 
     this.reticleRoot.enabled = state === "PLACE";
     this.targetRoot.enabled = inTargetFlow;
 
+    if (this.torsoPad) this.torsoPad.object.enabled = showPad;
+    if (this.torsoTrim) this.torsoTrim.object.enabled = showPad;
+    if (this.chestCushion) this.chestCushion.object.enabled = showPad;
+
     this.heartMarker.object.enabled = state === "READY";
+    if (this.impactDisc && state !== "COMPRESS") this.impactDisc.object.enabled = false;
     this.outerRing.object.enabled = inTargetFlow;
     this.crossMarker.object.enabled = state === "READY" || state === "COMPRESS";
     this.pulseRing.object.enabled = state === "COMPRESS";
@@ -295,6 +382,11 @@ export class TargetVisuals extends BaseScriptComponent {
     return null;
   }
 
+  public onPress(snap: any) {
+    this.pressFlashStartSec = getTime();
+    this.pressFlashColor = this.targetColorForSnap(snap).slice();
+  }
+
   public updateBeat(nowSec: number, snap: any) {
     if (!snap || !this.pulseRing) return;
 
@@ -303,6 +395,35 @@ export class TargetVisuals extends BaseScriptComponent {
     const e = this.easeInOut(t);
     for (let i = 0; i < 4; i++) {
       this.currentColor[i] = this.fromColor[i] + (this.goalColor[i] - this.fromColor[i]) * e;
+    }
+
+    const flashDur = Math.max(0.05, Config.PRESS_FLASH_DURATION_SEC || 0.14);
+    const pressAge = nowSec - this.pressFlashStartSec;
+    const flashActive = snap.state === "COMPRESS" && pressAge >= 0 && pressAge <= flashDur;
+    const rebound = flashActive ? Math.sin((pressAge / flashDur) * Math.PI) : 0;
+
+    if (this.crossMarker) {
+      const yOffset = -Config.PRESS_REBOUND_DROP_CM * rebound;
+      this.crossMarker.object.getTransform().setLocalPosition(new vec3(0, yOffset, 0));
+    }
+    if (this.chestCushion) {
+      const yOffset = -Config.PRESS_REBOUND_DROP_CM * 0.7 * rebound;
+      this.chestCushion.object.getTransform().setLocalPosition(new vec3(0, yOffset, 0));
+    }
+    if (this.impactDisc) {
+      this.impactDisc.object.enabled = flashActive;
+      if (flashActive) {
+        const p = pressAge / flashDur;
+        const s = 0.7 + 0.55 * p;
+        const fade = 1 - p;
+        this.impactDisc.object.getTransform().setLocalScale(new vec3(s, 1, s));
+        this.recolor(this.impactDisc, [
+          this.pressFlashColor[0] * fade,
+          this.pressFlashColor[1] * fade,
+          this.pressFlashColor[2] * fade,
+          fade
+        ]);
+      }
     }
 
     if (snap.state === "COMPRESS") {

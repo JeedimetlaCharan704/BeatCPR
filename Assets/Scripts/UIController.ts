@@ -22,7 +22,7 @@ export class UIController extends BaseScriptComponent {
     else if (state === "COMPRESS") statusMsg = (snap.tempo && snap.tempo.guidance) || "ON TEMPO";
     else if (state === "BREATHS") {
       const secs = Math.max(1, Math.ceil((snap.breathsRemainingMs || 0) / 1000));
-      statusMsg = "Give 2 breaths — " + secs + "s";
+      statusMsg = "Cycle " + snap.cycle + "/" + config.TOTAL_CYCLES + " done\nGive 2 breaths — " + secs + "s";
     }
     this.setText(this.statusTextObject, statusMsg);
 

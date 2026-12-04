@@ -29,6 +29,7 @@
   ExportUid: 00000000-0000-0000-0000-000000000000
   PackagePolicy: CanBeUnpacked
   ScriptInputsHidden:
+    backdropMaterial: false
     cameraObject: false
     cardRoot: false
     summaryTextObject: false
@@ -44,6 +45,7 @@
     - cardRoot: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
       summaryTextObject: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
       cameraObject: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      backdropMaterial: !<reference.Material> 00000000-0000-0000-0000-000000000000
   ScriptTypes:
     -
       {}
@@ -51,3 +53,4 @@
     - // @input SceneObject cardRoot
     - // @input SceneObject summaryTextObject
     - // @input SceneObject cameraObject
+    - // @input Asset.Material backdropMaterial

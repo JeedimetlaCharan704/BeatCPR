@@ -79,3 +79,15 @@ A tap injected while SUMMARY was visible was accepted; by the next runtime query
 - Final Preview 1 `RunAndCollectLogsTool` refresh: `errors: []` — 0 errors, 0 warnings. Startup prints included BeatCPR awake/start, InteractionKit initialization, audio file opens, and `Register scenario: beatcpr-welcome-to-place`; debug/info lines are not errors or warnings.
 - Final `node --test tests/beatcpr.test.js`: 5 passed, 0 failed (duration: 182.8 ms).
 
+## December 4, 2026 — Round 2 Upgrade Verification
+
+- **Upgrades verified:** Procedural `PracticeTorsoBase`, `PracticePadOutline`, and `PracticeChestCushion` (`showPracticePad: true`), tactile vertical compression rebound + `TargetPressFlash`, thickened rings (`0.78 / 0.95 cm`), compact HUD spacing (`10.5 cm` up, `4.3 cm` line step), `Text3D` size `54` across all 5 HUD/summary objects, `SummaryBackdrop` (`vertexBaseColorMaterial`) + cyan `SummaryBorder`, `HandInputData`/SIK `try/catch` guards, `Keys.D` live demo toggle, and drift-free `DEMO_MODE` cadence accumulator.
+- **`RecompileTypeScriptTool`:** `status: succeeded` (0 errors).
+- **LEAF E2E scenarios (`onDevice: false`):**
+  - `beatcpr-welcome-to-place`: `status: succeeded`
+  - `beatcpr-ready-compress-summary`: `status: succeeded`
+- **`Preview 1` full state captures:** `WELCOME`, `PLACE`, `READY`, `COMPRESS` (`ON TEMPO` and `Faster`), `BREATHS` (`Cycle 1/3 done / Give 2 breaths — 5s`), and `SUMMARY` (`Total Compressions: 90`, `Average BPM: 110`, `Tempo Accuracy: 83%`, `Best Streak: 19` framed inside `SummaryBorder`).
+- **`model.project.save()`:** `Execution Succeeded` with `demoMode: false`, `showPracticePad: true`, and `backdropMaterial` wired to `vertexBaseColorMaterial`.
+- **Final `RunAndCollectLogsTool` (`Preview 1` refresh):** `status: success`, `errors: []` (0 errors, 0 warnings).
+- **Node unit tests (`node --test tests/beatcpr.test.js`):** 6 passed, 0 failed (`271.9738 ms`).
+

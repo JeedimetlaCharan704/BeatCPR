@@ -10,9 +10,9 @@ A hands-free CPR cadence practice coach for **Snap SPECS** AR glasses, built in 
 
 ## Lens Studio `Preview 1` Captures
 
-| Place | Compress (`ON TEMPO`) | Compress (Adaptive) | Breaths (`5s` Arc) | Summary |
-| :---: | :---: | :---: | :---: | :---: |
-| ![Place](docs/screenshots/01-place.jpg) | ![Compress On Tempo](docs/screenshots/02-compress-ontempo.jpg) | ![Compress Adaptive](docs/screenshots/03-compress-faster.jpg) | ![Breaths Countdown](docs/screenshots/04-breaths.jpg) | ![Session Summary](docs/screenshots/05-summary.jpg) |
+| Welcome | Place | Ready (Practice Pad) | Compress (`ON TEMPO`) | Breaths (`5s` Arc) | Summary |
+| :---: | :---: | :---: | :---: | :---: | :---: |
+| ![Welcome](docs/screenshots/00-welcome.jpg) | ![Place](docs/screenshots/01-place.jpg) | ![Ready](docs/screenshots/02-ready.jpg) | ![Compress On Tempo](docs/screenshots/03-compress-ontempo.jpg) | ![Breaths Countdown](docs/screenshots/04-breaths.jpg) | ![Session Summary](docs/screenshots/05-summary.jpg) |
 
 ---
 
@@ -51,7 +51,9 @@ Everyday learners, students, instructors, and anyone practicing CPR compression 
 - **Pinch / Click / Space (in `READY` / `COMPRESS`):** Logs each compression press and updates live tempo state (`ON TEMPO` 100–120 BPM, `Faster` < 100 BPM, `Slower` > 120 BPM).
 - **`E` key:** Ends the current session early and opens the Summary card.
 - **`R` key:** Resets back to `WELCOME`.
+- **`D` key:** Toggles `DEMO_MODE` live in Preview without editing Inspector settings.
 - **Pinch / Click (in `SUMMARY`):** Restarts a new practice round at `PLACE`.
+- **Virtual Practice Cushion Stand-In:** Select `BeatCPR -> TargetVisuals` and toggle `showPracticePad` (`true` by default for Preview context; uncheck when practicing on a real physical manikin or pillow).
 
 ---
 
@@ -70,7 +72,8 @@ Assets/Scripts/
 ├── UIController.ts            # Glanceable world-space Text3D (max 3 elements during COMPRESS)
 ├── SummaryController.ts       # End-of-session metrics card (hidden during active flow)
 ├── BeatCPRController.ts       # Main orchestrator coordinating StateMachine and views
-├── BeatCPRWelcomeScenario.ts  # LEAF preview test scenario (beatcpr-welcome-to-place)
+├── BeatCPRWelcomeScenario.ts  # LEAF scenario 1 (beatcpr-welcome-to-place)
+├── BeatCPRFlowScenario.ts     # LEAF scenario 2 (beatcpr-ready-compress-summary)
 └── LeafIndex.ts               # LEAF scenario registry
 ```
 
@@ -84,15 +87,17 @@ Run the pure logic suite with Node.js:
 node --test tests/beatcpr.test.js
 ```
 
-Covers tempo states (`ON_TEMPO`, `TOO_FAST`, `TOO_SLOW`, `IDLE`), debounce, 4-interval rolling BPM, breath-gap interval isolation, 30-count cycle transitions across 3 cycles, summary metrics, early end, restart, and reset.
+Covers tempo states (`ON_TEMPO`, `TOO_FAST`, `TOO_SLOW`, `IDLE`), debounce, 4-interval rolling BPM, breath-gap interval isolation, 30-count cycle transitions across 3 cycles, summary metrics, early end, restart, reset, and practice pad / rebound config invariants (6 passing tests).
 
 ---
 
 ## Limitations & What Is Simulated in Preview
 
+- **Virtual practice pad stand-in:** `TargetVisuals` draws a procedural `PracticeTorsoBase`, `PracticePadOutline`, and `PracticeChestCushion` underneath the 15 cm ring (`showPracticePad = true` default) as a virtual stand-in so the target surface is immediately clear in Preview 1; disable `showPracticePad` when using physical glasses on a real manikin or pillow.
 - **Compression input simulation:** Lens Studio's laptop Interactive Preview simulates a single hand via mouse/key events and cannot measure real two-handed chest compression force or depth. `InputProvider` abstracts input cleanly (`HandInputData` pinch / `Interactable` / preview tap & key fallback / deterministic `DEMO_MODE`) without faking physical depth sensing.
 - **Surface placement fallback:** If tracked AR planes are unavailable in the preview room, placement falls back deterministically along the camera gaze ray (`DEFAULT_PLACEMENT_DISTANCE_CM`, `DEFAULT_PLACEMENT_DROP_CM`) so placement remains reliable in preview.
 - **Audio playback:** Runtime logs confirm all three procedural WAV files (`metronome_click.wav`, `cycle_chime.wav`, `breath_cue.wav`) load cleanly; speaker output depends on local system audio settings.
+- **Windows OneDrive note:** Clone outside OneDrive-synced folders (or pause OneDrive / set *Always keep on this device*) so OneDrive's `ReadOnly` ReparsePoint sync locks never block Lens Studio's `Cache/TypeScript` folder.
 
 ---
 

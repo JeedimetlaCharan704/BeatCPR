@@ -499,7 +499,7 @@
       <div class="badge-row">
         <span class="badge accent">Learn AR with SPECS · Round 2</span>
         <span class="badge green">Lens Studio 5.25.1 · TypeScript</span>
-        <span class="badge">5/5 Unit Tests · LEAF E2E Passing · 0 Runtime Errors</span>
+        <span class="badge">6/6 Unit Tests · 2/2 LEAF E2E Passing · 0 Runtime Errors</span>
       </div>
       <h1>Beat<span>CPR</span></h1>
       <p class="lead">
@@ -545,43 +545,51 @@
       </p>
       <div class="shots-grid">
         <article class="shot-card">
-          <img src="screenshots/01-place.jpg" alt="BeatCPR PLACE state showing cyan placement reticle on floor and Pinch to place prompt" />
+          <img src="screenshots/00-welcome.jpg" alt="BeatCPR WELCOME state showing BeatCPR title and Practice aid not a medical device disclaimer" />
+          <div class="shot-body">
+            <span class="shot-state">WELCOME</span>
+            <h3>Safety First</h3>
+            <p>Shows the practice-aid disclaimer and placement guidance for 3 seconds before targeting.</p>
+          </div>
+        </article>
+        <article class="shot-card">
+          <img src="screenshots/01-place.jpg" alt="BeatCPR PLACE state showing cyan placement reticle on living room coffee table" />
           <div class="shot-body">
             <span class="shot-state">PLACE</span>
             <h3>Surface Targeting</h3>
-            <p>Cyan floor reticle tracks forward gaze with <code>Look at a flat surface / Pinch to place</code>.</p>
+            <p>Cyan reticle tracks forward gaze over the coffee table with <code>Look at a flat surface / Pinch to place</code>.</p>
           </div>
         </article>
         <article class="shot-card">
-          <img src="screenshots/02-compress-ontempo.jpg" alt="BeatCPR COMPRESS state showing ON TEMPO, 25/30, 107 BPM and green ring" />
+          <img src="screenshots/02-ready.jpg" alt="BeatCPR READY state showing anchored PracticeTorsoBase, PracticeChestCushion, white ring, and red TargetHeart" />
+          <div class="shot-body">
+            <span class="shot-state">READY</span>
+            <h3>Practice Pad Anchored</h3>
+            <p>Pinch locks the 15 cm chest ring, red start heart, and toggleable CPR practice cushion stand-in onto the surface.</p>
+          </div>
+        </article>
+        <article class="shot-card">
+          <img src="screenshots/03-compress-ontempo.jpg" alt="BeatCPR COMPRESS state showing ON TEMPO, 5/30, 100 BPM and green ring over PracticeChestCushion" />
           <div class="shot-body">
             <span class="shot-state">COMPRESS · ON TEMPO</span>
             <h3>100–120 BPM Lock</h3>
-            <p><code>25/30</code> at <code>107 BPM</code> with high-contrast green ring and crisp center cross.</p>
+            <p><code>5/30</code> at <code>100 BPM</code> with green ring, tactile press rebound, and compact 3-line HUD above the pad.</p>
           </div>
         </article>
         <article class="shot-card">
-          <img src="screenshots/03-compress-faster.jpg" alt="BeatCPR COMPRESS state showing Faster prompt, 12/30, 105 BPM and blue ring shift" />
-          <div class="shot-body">
-            <span class="shot-state">COMPRESS · ADAPTIVE</span>
-            <h3>Tempo Correction</h3>
-            <p>Instant cue transitions (<code>Faster</code> / blue shift) as rolling pace dips below target.</p>
-          </div>
-        </article>
-        <article class="shot-card">
-          <img src="screenshots/04-breaths.jpg" alt="BeatCPR BREATHS state showing Give 2 breaths 5s and cyan countdown arc" />
+          <img src="screenshots/04-breaths.jpg" alt="BeatCPR BREATHS state showing Cycle 1/3 done, Give 2 breaths 5s and cyan countdown arc" />
           <div class="shot-body">
             <span class="shot-state">BREATHS</span>
             <h3>5s Countdown Arc</h3>
-            <p>Cyan arc depletes smoothly around the dimmed outer ring between 30-tap cycles.</p>
+            <p>Displays <code>Cycle 1/3 done / Give 2 breaths — 5s</code> with a cyan countdown arc around the dimmed target.</p>
           </div>
         </article>
         <article class="shot-card">
-          <img src="screenshots/05-summary.jpg" alt="BeatCPR SUMMARY card showing 90 compressions, 106 average BPM, 89 percent accuracy, best streak 26" />
+          <img src="screenshots/05-summary.jpg" alt="BeatCPR SUMMARY card showing cyan SummaryBorder, 90 compressions, 110 average BPM, 83 percent accuracy, best streak 19" />
           <div class="shot-body">
             <span class="shot-state">SUMMARY</span>
             <h3>Session Scorecard</h3>
-            <p>Reports total count (90), mean BPM (106), tempo accuracy (89%), and best streak (26).</p>
+            <p>Additive-friendly cyan <code>SummaryBorder</code> framing 90 compressions, 110 BPM mean, 83% accuracy, and streak 19.</p>
           </div>
         </article>
       </div>
@@ -667,7 +675,7 @@
 
       <div class="metrics-grid">
         <div class="metric">
-          <div class="metric-val">5 / 5</div>
+          <div class="metric-val">6 / 6</div>
           <div class="metric-label">Node unit tests passing (<code>node --test tests/beatcpr.test.js</code>)</div>
         </div>
         <div class="metric">
@@ -675,12 +683,12 @@
           <div class="metric-label">TypeScript compile &amp; <code>RunAndCollectLogsTool</code> runtime logs</div>
         </div>
         <div class="metric">
-          <div class="metric-val">LEAF E2E</div>
-          <div class="metric-label"><code>beatcpr-welcome-to-place</code> scenario passes in Lens Studio preview</div>
+          <div class="metric-val">2 / 2 LEAF</div>
+          <div class="metric-label"><code>beatcpr-welcome-to-place</code> &amp; <code>beatcpr-ready-compress-summary</code> passing</div>
         </div>
         <div class="metric">
-          <div class="metric-val">~70.4 s</div>
-          <div class="metric-label">3-cycle simulated run verified (90 taps, 106 BPM avg, 89–90% accuracy)</div>
+          <div class="metric-val">110 BPM</div>
+          <div class="metric-label">3-cycle simulated run verified (90 taps, 110 BPM avg, 83% accuracy, streak 19)</div>
         </div>
       </div>
 
