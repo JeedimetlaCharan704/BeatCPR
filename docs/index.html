@@ -32,6 +32,7 @@
 
     html {
       scroll-behavior: smooth;
+      font-size: clamp(16px, 1.05vw, 19px);
     }
 
     body {
@@ -64,9 +65,10 @@
     }
 
     .container {
-      max-width: 980px;
+      width: 100%;
+      max-width: min(1420px, 93vw);
       margin: 0 auto;
-      padding: 0 24px;
+      padding: 0 clamp(18px, 2.5vw, 40px);
     }
 
     /* Top practice notice */
@@ -131,8 +133,75 @@
 
     /* Hero */
     header {
-      padding: 58px 0 48px;
+      padding: clamp(40px, 5vw, 68px) 0;
       border-bottom: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: clamp(24px, 4vw, 56px);
+      align-items: center;
+    }
+
+    @media (max-width: 900px) {
+      header {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .hero-preview {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: 0 18px 42px rgba(30, 26, 21, 0.06);
+      display: grid;
+      grid-template-columns: 165px 1fr;
+      gap: 16px;
+      align-items: center;
+    }
+
+    @media (max-width: 520px) {
+      .hero-preview {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .hero-preview img {
+      width: 100%;
+      height: 265px;
+      object-fit: cover;
+      object-position: center bottom;
+      border-radius: 12px;
+      display: block;
+    }
+
+    .hero-meta {
+      display: grid;
+      gap: 10px;
+      font-size: 0.85rem;
+    }
+
+    .hero-meta-row {
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .hero-meta-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .hero-meta-k {
+      display: block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--teal);
+    }
+
+    .hero-meta-v {
+      font-weight: 600;
+      color: var(--ink);
     }
 
     .pill {
@@ -151,11 +220,11 @@
 
     h1 {
       font-family: Georgia, "Times New Roman", serif;
-      font-size: clamp(2.3rem, 5.2vw, 3.6rem);
+      font-size: clamp(2.5rem, 4.6vw, 4.15rem);
       font-weight: 700;
-      line-height: 1.08;
+      line-height: 1.06;
       letter-spacing: -0.03em;
-      max-width: 760px;
+      max-width: 780px;
       margin-bottom: 18px;
     }
 
@@ -261,12 +330,12 @@
       background: var(--paper);
       border: 1px solid var(--line);
       border-radius: var(--radius);
-      padding: 24px;
+      padding: 28px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: space-between;
-      min-height: 390px;
+      min-height: 450px;
       box-shadow: 0 12px 32px rgba(30, 26, 21, 0.04);
       user-select: none;
     }
@@ -316,8 +385,8 @@
     }
 
     .ring-trigger svg {
-      width: 220px;
-      height: 150px;
+      width: 265px;
+      height: 175px;
       overflow: visible;
     }
 
@@ -442,14 +511,26 @@
     /* Minimal Preview Strip */
     .strip {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 14px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    @media (max-width: 960px) {
+      .strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 580px) {
+      .strip {
+        grid-template-columns: 1fr;
+      }
     }
 
     .frame {
       background: var(--paper);
       border: 1px solid var(--line);
-      border-radius: 14px;
+      border-radius: 16px;
       overflow: hidden;
       display: flex;
       flex-direction: column;
@@ -457,9 +538,9 @@
 
     .frame img {
       width: 100%;
-      height: 255px;
+      height: 360px;
       object-fit: cover;
-      object-position: center bottom;
+      object-position: center 68%;
       display: block;
       background: #ece5d8;
     }
@@ -576,16 +657,40 @@
     </nav>
 
     <header>
-      <div class="pill">Learn AR with SPECS · Lens Studio 5.25.1 · Round 2</div>
-      <h1>Hands on the chest.<br /><em>Rhythm</em> in your view.</h1>
-      <p class="lead">
-        A minimalist AR cadence coach for Snap SPECS. Pinch once to anchor a 15 cm chest ring on a training surface, keep both hands in place, and follow an adaptive 110 BPM visual and audio beat across three 30:2 practice cycles.
-      </p>
-      <div class="actions">
-        <a class="btn primary" href="#coach">Try Live Cadence Demo</a>
-        <a class="btn" href="https://github.com/JeedimetlaCharan704/BeatCPR" target="_blank" rel="noopener">View Repo on GitHub</a>
-        <a class="btn" href="https://github.com/JeedimetlaCharan704/BeatCPR/blob/main/devpost/01-design-brief.md" target="_blank" rel="noopener">Design Brief</a>
+      <div>
+        <div class="pill">Learn AR with SPECS · Lens Studio 5.25.1 · Round 2</div>
+        <h1>Hands on the chest.<br /><em>Rhythm</em> in your view.</h1>
+        <p class="lead">
+          A minimalist AR cadence coach for Snap SPECS. Pinch once to anchor a 15 cm chest ring on a training surface, keep both hands in place, and follow an adaptive 110 BPM visual and audio beat across three 30:2 practice cycles.
+        </p>
+        <div class="actions">
+          <a class="btn primary" href="#coach">Try Live Cadence Demo</a>
+          <a class="btn" href="https://github.com/JeedimetlaCharan704/BeatCPR" target="_blank" rel="noopener">View Repo on GitHub</a>
+          <a class="btn" href="https://github.com/JeedimetlaCharan704/BeatCPR/blob/main/devpost/01-design-brief.md" target="_blank" rel="noopener">Design Brief</a>
+        </div>
       </div>
+
+      <aside class="hero-preview" aria-label="Lens Studio Preview 1 snapshot">
+        <img src="screenshots/03-compress-ontempo.jpg" alt="BeatCPR running in Lens Studio Preview 1 showing green 110 BPM chest ring on practice cushion" />
+        <div class="hero-meta">
+          <div class="hero-meta-row">
+            <span class="hero-meta-k">Target Cadence</span>
+            <span class="hero-meta-v">110 BPM (100–120 zone)</span>
+          </div>
+          <div class="hero-meta-row">
+            <span class="hero-meta-k">Chest Ring Scale</span>
+            <span class="hero-meta-v">15 cm world-locked</span>
+          </div>
+          <div class="hero-meta-row">
+            <span class="hero-meta-k">Cycle Loop</span>
+            <span class="hero-meta-v">3 × (30 taps + 5s breaths)</span>
+          </div>
+          <div class="hero-meta-row">
+            <span class="hero-meta-k">Verification</span>
+            <span class="hero-meta-v">6/6 tests · 2/2 LEAF · 0 errors</span>
+          </div>
+        </div>
+      </aside>
     </header>
 
     <section id="coach">
