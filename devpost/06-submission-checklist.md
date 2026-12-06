@@ -5,12 +5,11 @@
 
 ---
 
-## 1. Upload the Demo Video First (Required for Devpost)
+## 1. Demo Video Ready (Live on YouTube)
 
-1. Open YouTube (Studio → Create → Upload videos) or Vimeo.
-2. Upload **`C:\Users\sudha\OneDrive\Documents\BeatCPR\BeatCPR-Demo-1080p.mp4`** (includes voiceover + genuine `110 BPM` BeatCPR metronome & breath audio SFX).
-   - *Optional:* If you prefer recording your own microphone voiceover, upload **`C:\Users\sudha\OneDrive\Documents\BeatCPR\BeatCPR-Demo-NoVoice-1080p.mp4`** instead.
-3. Set visibility to **Unlisted** or **Public**, copy the video URL, and paste it into Devpost's **Video Demo Link** field.
+- **Published YouTube URL (Paste directly into Devpost's Video Demo Link field):**  
+  `https://youtu.be/I90hYV_YKQE`
+- **Backup local files:** `C:\Users\sudha\OneDrive\Documents\BeatCPR\BeatCPR-Demo-1080p.mp4` + thumbnail `C:\Users\sudha\OneDrive\Documents\BeatCPR\BeatCPR-YouTube-Thumbnail-1280x720.png`
 
 ---
 

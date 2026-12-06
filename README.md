@@ -6,7 +6,7 @@ A hands-free CPR cadence practice coach for **Snap SPECS** AR glasses, built in 
 
 > **Disclaimer:** Practice aid only. Not a medical device. BeatCPR does not detect cardiac arrest, measure compression depth, or replace certified CPR training courses.
 
-**[Live Web Showcase & Interactive Tempo Demo](https://jeedimetlacharan704.github.io/BeatCPR/)** · **[Demo Video (`docs/video/beatcpr-demo.mp4`)](docs/video/beatcpr-demo.mp4)** · **[Design Brief](devpost/01-design-brief.md)** · **[Preview Test Log](devpost/02-test-log.md)**
+**[Live Web Showcase & Interactive Tempo Demo](https://jeedimetlacharan704.github.io/BeatCPR/)** · **[1080p Demo Video (YouTube)](https://youtu.be/I90hYV_YKQE)** · **[Design Brief](devpost/01-design-brief.md)** · **[Preview Test Log](devpost/02-test-log.md)**
 
 ---
 
