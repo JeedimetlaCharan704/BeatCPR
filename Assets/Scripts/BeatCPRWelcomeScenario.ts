@@ -1,11 +1,16 @@
-﻿import {Scenario} from "Leaf.lspkg/Scenarios/scenario/Scenario"
+import {Scenario} from "Leaf.lspkg/Scenarios/scenario/Scenario"
 import {expect} from "Leaf.lspkg/Utils/common/Expect"
 import {findSceneObjectByName, sleep} from "Leaf.lspkg/Utils/common/Utils"
+import {InputProvider} from "./InputProvider"
 
 @component
 export class BeatCPRWelcomeScenario extends Scenario {
   async run(): Promise<void> {
-    // Observe WELCOME before its configured 3 second timeout advances to PLACE.
+    // Reset to WELCOME when LEAF starts; preview startup may already have passed the 3s welcome window.
+    const inputObj = findSceneObjectByName("InputProvider")
+    const inputComp = inputObj.getComponent(InputProvider.getTypeName()) as InputProvider
+    expect(!!inputComp).toBe(true)
+    inputComp.onAction("reset")
     await sleep(100)
     const welcome = findSceneObjectByName("WelcomeText")
     const status = findSceneObjectByName("StatusText")

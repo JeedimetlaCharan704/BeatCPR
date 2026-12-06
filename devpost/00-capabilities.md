@@ -1,8 +1,8 @@
 ﻿# BeatCPR Live Verification Capabilities
 
-**Verification date:** December 4, 2026 (updated from Dec 2 baseline)  
+**Verification date:** December 6, 2026 (updated from Dec 2 & Dec 4 baselines)  
 **Target:** Lens Studio 5.25.1 `Preview 1`, SPECS 27, Interactive  
-**Coverage:** Slices 1–6, Round 2 visual/compatibility upgrades, 2 LEAF scenarios, and 6 Node unit tests  
+**Coverage:** Slices 1–6, Round 2 3D Sculpted Manikin + PhaseSyncDot + BeatRippleRing + Cycle Drift upgrades, 2 LEAF scenarios, and 7 Node unit tests  
 **Current saved default:** `BeatCPRController.demoMode = false`, `TargetVisuals.showPracticePad = true`, `SummaryController.backdropMaterial = vertexBaseColorMaterial`
 
 ## Runtime results
@@ -25,15 +25,15 @@
 - Final `RunAndCollectLogsTool` refresh (Dec 4): `status: success`, `errors: []` (0 errors, 0 warnings).
 - Both LEAF E2E scenarios passed on Preview (`onDevice: false`): `beatcpr-welcome-to-place` (`status: succeeded`) and `beatcpr-ready-compress-summary` (`status: succeeded`).
 - `RecompileTypeScriptTool`: `status: succeeded`, 0 errors. `model.project.save()`: `Execution Succeeded`.
-- Dec 4 `Preview 1` verification captured `WELCOME`, `PLACE`, `READY`, `COMPRESS` (`ON TEMPO` and `Faster`), `BREATHS` (`Cycle 1/3 done / Give 2 breaths — 5s`), and `SUMMARY` (`SummaryBorder` cyan outline around `SummaryBackdrop`, `90` compressions, `110 BPM` average, `83%` tempo accuracy, best streak `19`).
+- Dec 6 `Preview 1` verification captured `PLACE`, `READY` (3D Sculpted Manikin + isometric `ChestTarget` views), `COMPRESS` (`ON TEMPO`, `Faster`, `Keep going`, `Slower` with expanding `BeatRippleRing` and `PhaseSyncDot`), `BREATHS` (`Cycle 1/3 done / Give 2 breaths`), and `SUMMARY` (`SummaryBorder` cyan outline around `SummaryBackdrop`, `90` compressions, `110 BPM` average, `91%` Beat Sync, `90%` tempo accuracy, best streak `26`, cycles `110 / 110 / 110 BPM` steady `+/-0 BPM C1-C3`). Note: on Dec 6 `PreviewInteractTool` poke on `ChestTarget` timed out, while the `Space` key fallback, deterministic `DEMO_MODE`, and both LEAF scenarios (`beatcpr-welcome-to-place` & `beatcpr-ready-compress-summary`) ran with `status: succeeded` and 0 runtime errors/warnings.
 - `Text3D` objects (`WelcomeText`, `StatusText`, `CounterText`, `BpmText`, `SummaryText`) updated to size `54` cleanly without overlaps.
-- Final `node --test tests/beatcpr.test.js`: 6 passed, 0 failed (`271.9738 ms`).
+- Final `node --test tests/beatcpr.test.js`: 7 passed, 0 failed (plus automated GitHub Actions `.github/workflows/tests.yml`).
 - The complete test command and output are recorded in [02-test-log.md](02-test-log.md).
 
 ## Limits and non-claims
 
 - The reticle/target placement result is the observed fallback location, not proof of real-world plane detection.
-- One early Pinch against a disabled target failed; a later active-target Pinch succeeded.
+- One early Pinch against a disabled target failed on Dec 2 (subsequent Pinch succeeded on Dec 2); on Dec 6 `PreviewInteractTool` poke timed out against `ChestTarget` while `Space` fallback, `DEMO_MODE`, and both LEAF scenarios passed cleanly.
 - Final post-fix interaction verification confirmed SUMMARY restarts to PLACE and remains there at least 0.75 seconds after the tap.
-- Audio resources opened, but speaker output was not verified by listening.
-- No visual sizing/material fix was needed. The captured UI remained legible and non-overlapping; target geometry and countdown/rhythm rings were visible.
+- Audio resources opened cleanly in Preview logs, and generated WAV assets match runtime cues; physical SPECS speaker playback and on-dummy spatial pinch await Snap SPECS hardware access.
+- No visual sizing/material fix was needed. The captured UI remained legible and non-overlapping; 3D sculpted manikin geometry and countdown/rhythm/ripple rings were visible.

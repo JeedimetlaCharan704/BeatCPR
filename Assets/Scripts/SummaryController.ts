@@ -100,12 +100,17 @@ export class SummaryController extends BaseScriptComponent {
     const r = snap.summary || {};
     const avg = r.averageBpm ? Math.round(r.averageBpm) : 0;
     const acc = Math.round(r.accuracyPercent || 0);
+    const phasePct = Math.round(r.phaseLockPercent || 0);
+    const cyclesLine =
+      r.cycleBpms && r.cycleBpms.length > 1
+        ? "Cycles: " + r.cycleBpms.join(" / ") + " BPM (" + r.driftNote + ")\n"
+        : "";
     const body =
       "Session Summary\n" +
       "Total Compressions: " + (r.totalCompressions || 0) + "\n" +
-      "Average BPM: " + avg + "\n" +
-      "Tempo Accuracy: " + acc + "%\n" +
-      "Best Streak: " + (r.bestStreak || 0) + "\n" +
+      "Average BPM: " + avg + "  |  Beat Sync: " + phasePct + "%\n" +
+      "Tempo Accuracy: " + acc + "%  |  Best Streak: " + (r.bestStreak || 0) + "\n" +
+      cyclesLine +
       (r.practiceTip || "Keep practicing at a steady rhythm.") + "\n" +
       "Pinch to practice again";
 

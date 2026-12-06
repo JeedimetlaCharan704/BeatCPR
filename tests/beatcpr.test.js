@@ -95,3 +95,27 @@ test('config practice pad dimensions, rebound timing, and cycle numbers stay con
   assert.equal(nextSnap.state, 'COMPRESS');
   assert.equal(nextSnap.cycle, 2);
 });
+
+test('phase sync tracking and cycle-by-cycle drift analysis', () => {
+  const e = new TempoEngine();
+  e.startCycle();
+  e.recordPress(0);
+  assert.equal(e.recordPress(545).phaseStatus, 'LOCKED');
+  assert.equal(e.recordPress(1000).phaseStatus, 'EARLY'); // 455 ms -> -90 ms early
+  assert.equal(e.recordPress(1650).phaseStatus, 'LATE');  // 650 ms -> +105 ms late
+  assert.ok(Math.abs(e.getSnapshot().phaseLockPercent - (100 / 3)) < 0.01);
+
+  const sm = new StateMachine();
+  sm.update(Config.WELCOME_DURATION_SEC * 1000);
+  sm.onPlaced();
+  let t = 0;
+  // Cycle 1 around ~115 BPM, Cycle 2 around ~104 BPM
+  for (let i = 0; i < 30; i += 1) { t += 520; sm.onPress(t); }
+  sm.update(Config.BREATHS_DURATION_SEC * 1000, t + 5000);
+  t += 5000;
+  for (let i = 0; i < 30; i += 1) { t += 575; sm.onPress(t); }
+  sm.onEndEarly();
+  const sum = sm.getSnapshot().summary;
+  assert.equal(sum.cycleBpms.length, 2);
+  assert.ok(sum.driftNote.includes('Slowed'));
+});

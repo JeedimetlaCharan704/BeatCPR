@@ -15,6 +15,7 @@ class StateMachine {
     this.cycle = 1;
     this.totalCompressions = 0;
     this.cyclesCompleted = 0;
+    this.cycleBpms = [];
     this.summary = null;
     return this.getSnapshot();
   }
@@ -59,6 +60,8 @@ class StateMachine {
     if (snap.totalPresses > before) {
       this.totalCompressions += 1;
       if (this.totalCompressions % this.config.COMPRESSIONS_PER_CYCLE === 0) {
+        const cBpm = Math.round(snap.cycleAverageBpm || snap.averageBpm || 0);
+        if (cBpm > 0) this.cycleBpms.push(cBpm);
         this.cyclesCompleted += 1;
         this.state = 'BREATHS';
         this.stateElapsedMs = 0;
@@ -68,7 +71,11 @@ class StateMachine {
   }
 
   onEndEarly() {
-    if (this.state !== 'SUMMARY') { this.state = 'SUMMARY'; this.makeSummary(); }
+    if (this.state !== 'SUMMARY') {
+      const prevState = this.state;
+      this.state = 'SUMMARY';
+      this.makeSummary(prevState);
+    }
     return this.getSnapshot();
   }
 
@@ -78,8 +85,25 @@ class StateMachine {
     return this.getSnapshot();
   }
 
-  makeSummary() {
+  makeSummary(prevState = this.state) {
     const s = this.tempo.getSnapshot();
+    const history = this.cycleBpms.slice();
+    if (prevState === 'COMPRESS' && s.cycleAverageBpm > 0) {
+      history.push(Math.round(s.cycleAverageBpm));
+    }
+    let driftNote = '';
+    if (history.length >= 2) {
+      const first = history[0];
+      const last = history[history.length - 1];
+      const diff = last - first;
+      if (Math.abs(diff) <= 4) {
+        driftNote = 'Steady (+/-' + Math.abs(diff) + ' BPM C1-C' + history.length + ')';
+      } else if (diff < 0) {
+        driftNote = 'Slowed ' + diff + ' BPM by C' + history.length;
+      } else {
+        driftNote = 'Sped +' + diff + ' BPM by C' + history.length;
+      }
+    }
     let tip = 'Keep practicing at a steady, comfortable rhythm.';
     if (s.accuracyPercent >= 80) tip = 'Nice steady rhythm; keep practicing to build consistency.';
     else if (s.averageBpm > this.config.MAX_ON_TEMPO_BPM) tip = 'Try easing your pace to find a steadier rhythm.';
@@ -89,6 +113,9 @@ class StateMachine {
       cyclesCompleted: this.cyclesCompleted,
       averageBpm: s.averageBpm,
       accuracyPercent: s.accuracyPercent,
+      phaseLockPercent: Math.round(s.phaseLockPercent || 0),
+      cycleBpms: history,
+      driftNote,
       bestStreak: s.bestStreak,
       practiceTip: tip
     };

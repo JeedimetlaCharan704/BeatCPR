@@ -13,12 +13,19 @@ class TempoEngine {
     this.totalPresses = 0;
     this.scoredPresses = 0;
     this.onTempoPresses = 0;
+    this.phaseLockedPresses = 0;
     this.intervalSumMs = 0;
+    this.cycleScoredPresses = 0;
+    this.cycleIntervalSumMs = 0;
+    this.cycleAverageBpm = 0;
     this.currentStreak = 0;
     this.bestStreak = 0;
     this.rollingBpm = 0;
     this.averageBpm = 0;
     this.accuracyPercent = 0;
+    this.phaseLockPercent = 0;
+    this.lastPhaseDeltaMs = 0;
+    this.phaseStatus = 'READY';
     this.tempoState = 'READY';
     this.guidance = '';
     this.active = false;
@@ -29,7 +36,12 @@ class TempoEngine {
     this.lastPressMs = null;
     this.lastActivityMs = null;
     this.intervals = [];
+    this.cycleScoredPresses = 0;
+    this.cycleIntervalSumMs = 0;
+    this.cycleAverageBpm = 0;
     this.rollingBpm = 0;
+    this.lastPhaseDeltaMs = 0;
+    this.phaseStatus = 'READY';
     this.tempoState = 'READY';
     this.guidance = '';
     this.active = true;
@@ -53,6 +65,21 @@ class TempoEngine {
         this.scoredPresses += 1;
         this.intervalSumMs += interval;
         this.averageBpm = 60000 / (this.intervalSumMs / this.scoredPresses);
+        this.cycleScoredPresses += 1;
+        this.cycleIntervalSumMs += interval;
+        this.cycleAverageBpm = 60000 / (this.cycleIntervalSumMs / this.cycleScoredPresses);
+
+        const targetMs = this.config.TARGET_INTERVAL_MS || (60000 / this.config.TARGET_BPM);
+        const tolMs = this.config.PHASE_TOLERANCE_MS || 55;
+        this.lastPhaseDeltaMs = interval - targetMs;
+        if (Math.abs(this.lastPhaseDeltaMs) <= tolMs) {
+          this.phaseLockedPresses += 1;
+          this.phaseStatus = 'LOCKED';
+        } else {
+          this.phaseStatus = this.lastPhaseDeltaMs < 0 ? 'EARLY' : 'LATE';
+        }
+        this.phaseLockPercent = 100 * this.phaseLockedPresses / this.scoredPresses;
+
         const bpm = 60000 / interval;
         if (bpm >= this.config.MIN_ON_TEMPO_BPM && bpm <= this.config.MAX_ON_TEMPO_BPM) {
           this.onTempoPresses += 1;
@@ -87,9 +114,14 @@ class TempoEngine {
       totalPresses: this.totalPresses,
       scoredPresses: this.scoredPresses,
       onTempoPresses: this.onTempoPresses,
+      phaseLockedPresses: this.phaseLockedPresses,
       accuracyPercent: this.accuracyPercent,
+      phaseLockPercent: this.phaseLockPercent,
       averageBpm: this.averageBpm,
+      cycleAverageBpm: this.cycleAverageBpm,
       rollingBpm: this.rollingBpm,
+      lastPhaseDeltaMs: this.lastPhaseDeltaMs,
+      phaseStatus: this.phaseStatus,
       currentStreak: this.currentStreak,
       bestStreak: this.bestStreak,
       tempoState: this.tempoState,

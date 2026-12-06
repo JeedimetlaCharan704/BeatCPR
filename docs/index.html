@@ -625,6 +625,53 @@
       color: var(--ink-muted);
     }
 
+    /* Demo video & GIF Showcase */
+    .video-shell {
+      background: #12161d;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 12px;
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+    }
+
+    .video-shell video {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 12px;
+      display: block;
+      background: #0c1017;
+    }
+
+    .gif-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    @media (max-width: 900px) {
+      .gif-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .gif-card {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    .gif-card img {
+      width: 100%;
+      display: block;
+      background: #12161d;
+    }
+
+    .gif-card .frame-cap {
+      padding: 12px 14px;
+    }
+
     footer {
       padding: 30px 0 48px;
       font-size: 0.82rem;
@@ -649,6 +696,7 @@
       </a>
       <div class="nav-links">
         <a href="#coach">Tempo Demo</a>
+        <a href="#video-showcase">Showcase Video</a>
         <a href="#why-glasses">Why Glasses</a>
         <a href="#preview">Preview 1</a>
         <a href="#evidence">Verification</a>
@@ -661,33 +709,33 @@
         <div class="pill">Learn AR with SPECS · Lens Studio 5.25.1 · Round 2</div>
         <h1>Hands on the chest.<br /><em>Rhythm</em> in your view.</h1>
         <p class="lead">
-          A minimalist AR cadence coach for Snap SPECS. Pinch once to anchor a 15 cm chest ring on a training surface, keep both hands in place, and follow an adaptive 110 BPM visual and audio beat across three 30:2 practice cycles.
+          A minimalist AR cadence coach for Snap SPECS. Pinch once to anchor a procedural 3D training manikin and 15 cm chest ring, keep both hands on the chest, and follow an adaptive 110 BPM BeatRippleRing and ±55 ms PhaseSyncDot across three 30:2 cycles.
         </p>
         <div class="actions">
           <a class="btn primary" href="#coach">Try Live Cadence Demo</a>
+          <a class="btn" href="#video-showcase">Watch 1080p Showcase</a>
           <a class="btn" href="https://github.com/JeedimetlaCharan704/BeatCPR" target="_blank" rel="noopener">View Repo on GitHub</a>
-          <a class="btn" href="https://github.com/JeedimetlaCharan704/BeatCPR/blob/main/devpost/01-design-brief.md" target="_blank" rel="noopener">Design Brief</a>
         </div>
       </div>
 
       <aside class="hero-preview" aria-label="Lens Studio Preview 1 snapshot">
-        <img src="screenshots/03-compress-ontempo.jpg" alt="BeatCPR running in Lens Studio Preview 1 showing green 110 BPM chest ring on practice cushion" />
+        <img src="screenshots/03-compress-ontempo.jpg" alt="BeatCPR running in Lens Studio Preview 1 showing green 110 BPM chest ring and BeatRippleRing on 3D manikin" />
         <div class="hero-meta">
           <div class="hero-meta-row">
             <span class="hero-meta-k">Target Cadence</span>
-            <span class="hero-meta-v">110 BPM (100–120 zone)</span>
+            <span class="hero-meta-v">110 BPM · ±55 ms Phase Lock</span>
           </div>
           <div class="hero-meta-row">
-            <span class="hero-meta-k">Chest Ring Scale</span>
-            <span class="hero-meta-v">15 cm world-locked</span>
+            <span class="hero-meta-k">Chest Target &amp; Stand-In</span>
+            <span class="hero-meta-v">15 cm ring · 3D Manikin (-0.65 cm dip)</span>
           </div>
           <div class="hero-meta-row">
             <span class="hero-meta-k">Cycle Loop</span>
-            <span class="hero-meta-v">3 × (30 taps + 5s breaths)</span>
+            <span class="hero-meta-v">3 × (30 taps + breaths) · Drift Analytics</span>
           </div>
           <div class="hero-meta-row">
             <span class="hero-meta-k">Verification</span>
-            <span class="hero-meta-v">6/6 tests · 2/2 LEAF · 0 errors</span>
+            <span class="hero-meta-v">7/7 CI tests · 2/2 LEAF · 0 errors</span>
           </div>
         </div>
       </aside>
@@ -767,6 +815,48 @@
       </div>
     </section>
 
+    <section id="video-showcase">
+      <div class="eyebrow">Demo Film &amp; Animated Previews</div>
+      <h2>Walkthrough Video &amp; Live Loop Captures</h2>
+      <p class="sub">
+        Watch the 110 BPM metronome audio mix, 3D manikin spring dip, BeatRippleRing, ±55 ms PhaseSyncDot, and 3-cycle drift analytics verified inside Lens Studio 5.25.1.
+      </p>
+
+      <div class="video-shell">
+        <video controls preload="metadata" poster="screenshots/06-manikin-3d.jpg">
+          <source src="video/beatcpr-demo.mp4" type="video/mp4" />
+          Your browser does not support HTML5 video. Download <a href="video/beatcpr-demo.mp4">beatcpr-demo.mp4</a>.
+        </video>
+      </div>
+
+      <div class="gif-grid">
+        <article class="gif-card">
+          <img src="gif/01-place-manikin.gif" alt="Placement reticle to 3D sculpted manikin animation" />
+          <div class="frame-cap">
+            <span class="frame-tag">01 · Surface to 3D Manikin</span>
+            <strong>Toggleable 3D Stand-In</strong>
+            <p>Contoured torso, collarbones, oval head &amp; raised chest pad.</p>
+          </div>
+        </article>
+        <article class="gif-card">
+          <img src="gif/02-compress-phase-sync.gif" alt="Compressions cycling through Faster, Slower, and ON TEMPO phase lock" />
+          <div class="frame-cap">
+            <span class="frame-tag">02 · PhaseSyncDot &amp; Ripple</span>
+            <strong>±55 ms Timing Lock</strong>
+            <p>BeatRippleRing pulses at 110 BPM; dot locks green at 12 o'clock.</p>
+          </div>
+        </article>
+        <article class="gif-card">
+          <img src="gif/03-breaths-summary.gif" alt="Rescue breath countdown arc to 3-cycle drift summary card" />
+          <div class="frame-cap">
+            <span class="frame-tag">03 · Breaths &amp; Cycle Drift</span>
+            <strong>3-Cycle Fatigue Readout</strong>
+            <p>90 hits · 110 BPM · 91% Beat Sync · 110 / 110 / 110 BPM.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
     <section id="why-glasses">
       <div class="eyebrow">Why Smart Glasses</div>
       <h2>Built for moments when both hands are occupied</h2>
@@ -816,35 +906,35 @@
           </div>
         </article>
         <article class="frame">
-          <img src="screenshots/02-ready.jpg" alt="BeatCPR READY practice cushion and heart marker in Preview 1" />
+          <img src="screenshots/02-ready.jpg" alt="BeatCPR READY 3D sculpted manikin and chest marker in Preview 1" />
           <div class="frame-cap">
             <span class="frame-tag">03 · Ready</span>
-            <strong>Practice Pad Locked</strong>
-            <p>15 cm ring + toggleable practice cushion.</p>
+            <strong>3D Manikin Locked</strong>
+            <p>15 cm ring + sculpted contoured chest pad.</p>
           </div>
         </article>
         <article class="frame">
-          <img src="screenshots/03-compress-ontempo.jpg" alt="BeatCPR COMPRESS ON TEMPO green ring in Preview 1" />
+          <img src="screenshots/03-compress-ontempo.jpg" alt="BeatCPR COMPRESS ON TEMPO green ring and BeatRippleRing in Preview 1" />
           <div class="frame-cap">
             <span class="frame-tag">04 · Compress</span>
-            <strong>ON TEMPO Lock</strong>
-            <p>5/30 at 100 BPM with 3-line HUD.</p>
+            <strong>ON TEMPO + Ripple</strong>
+            <p>21/30 at 108 BPM with green PhaseSyncDot.</p>
           </div>
         </article>
         <article class="frame">
           <img src="screenshots/04-breaths.jpg" alt="BeatCPR BREATHS countdown arc in Preview 1" />
           <div class="frame-cap">
             <span class="frame-tag">05 · Breaths</span>
-            <strong>5s Countdown Arc</strong>
-            <p>Cycle progress + shrinking cyan arc.</p>
+            <strong>Rescue Breaths Arc</strong>
+            <p>Cycle progress + cyan countdown arc.</p>
           </div>
         </article>
         <article class="frame">
-          <img src="screenshots/05-summary.jpg" alt="BeatCPR SUMMARY card with cyan border in Preview 1" />
+          <img src="screenshots/05-summary.jpg" alt="BeatCPR SUMMARY card showing 91% Beat Sync and Cycle Drift in Preview 1" />
           <div class="frame-cap">
             <span class="frame-tag">06 · Summary</span>
-            <strong>Session Scorecard</strong>
-            <p>90 taps · 110 BPM · 83% accuracy · streak 19.</p>
+            <strong>Cycle-Drift Scorecard</strong>
+            <p>90 hits · 110 BPM · 91% Beat Sync · 90% accuracy · streak 26.</p>
           </div>
         </article>
       </div>
@@ -858,8 +948,8 @@
       </p>
       <div class="facts">
         <div class="fact">
-          <div class="fact-num">6 / 6</div>
-          <div class="fact-label">Verified unit tests on pushed build (<code>node --test tests/beatcpr.test.js</code>)</div>
+          <div class="fact-num">7 / 7</div>
+          <div class="fact-label">Automated GitHub Actions CI unit tests (<code>node --test tests/beatcpr.test.js</code>)</div>
         </div>
         <div class="fact">
           <div class="fact-num">2 / 2 LEAF</div>
@@ -870,8 +960,8 @@
           <div class="fact-label">TypeScript compile &amp; <code>RunAndCollectLogsTool</code> runtime logs</div>
         </div>
         <div class="fact">
-          <div class="fact-num">3 × 30:2</div>
-          <div class="fact-label">Verified 90-compression run (110 BPM mean, 83% accuracy, streak 19)</div>
+          <div class="fact-num">91% Sync</div>
+          <div class="fact-label">Verified 90-hit run: 110 / 110 / 110 BPM steady, 90% accuracy, streak 26</div>
         </div>
       </div>
 

@@ -91,3 +91,15 @@ A tap injected while SUMMARY was visible was accepted; by the next runtime query
 - **Final `RunAndCollectLogsTool` (`Preview 1` refresh):** `status: success`, `errors: []` (0 errors, 0 warnings).
 - **Node unit tests (`node --test tests/beatcpr.test.js`):** 6 passed, 0 failed (`271.9738 ms`).
 
+## December 6, 2026 — Round 2 Final Visualization & Phase-Sync Verification
+
+- **Upgrades verified:** 3D Sculpted CPR Training Manikin (`ManikinTorsoCrown`, `PracticeTorsoBase`, `ManikinNeck`, `ManikinHeadLower`/`ManikinHeadCrown`, `ManikinCollarLeft`/`ManikinCollarRight`, `PracticeChestCushion`, `PracticePadOutline`) built with shared `makeBeveledPrism(...)` helper (`CCW` winding under `CullMode: Back`), expanding `BeatRippleRing` (hides cleanly at `phase >= 0.72` due to `BlendMode: Disabled`), `PhaseSyncDot` (`±55 ms` beat-sync window), compression rebound dip (`-0.65 cm`), `cycleBpms` drift summary (`Cycles: ...`), `Beat Sync: ...%`, and `BeatCPRWelcomeScenario.ts` pre-check reset fix.
+- **`RecompileTypeScriptTool`:** `status: succeeded` (0 compiler errors).
+- **LEAF E2E scenarios (`onDevice: false`):**
+  - `beatcpr-welcome-to-place`: `status: succeeded`
+  - `beatcpr-ready-compress-summary`: `status: succeeded`
+- **`Preview 1` & Isometric `ChestTarget` Captures:** Verified `PLACE`, `READY` (+ isometric 3D manikin views), `COMPRESS` (`ON TEMPO`, `Faster`, `Keep going`, `Slower`), `BREATHS` (`Cycle 1/3 done / Give 2 breaths`), and full 3-cycle `SUMMARY`: `Total Compressions: 90`, `Average BPM: 110 | Beat Sync: 91%`, `Tempo Accuracy: 90% | Best Streak: 26`, `Cycles: 110 / 110 / 110 BPM (Steady (+/-0 BPM C1-C3))`.
+- **Interactive Preview input note:** On Dec 6, `PreviewInteractTool` poke timed out waiting on `ChestTarget`, while `Space` fallback, `DEMO_MODE`, and both LEAF scenarios ran cleanly.
+- **`model.project.save()`:** `Execution Succeeded` with `demoMode: false`, `showPracticePad: true`, and `backdropMaterial` wired to `vertexBaseColorMaterial`.
+- **Final `RunAndCollectLogsTool` (`Preview 1` refresh):** `status: success`, `errors: []` (0 errors, 0 warnings).
+
